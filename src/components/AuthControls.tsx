@@ -5,6 +5,7 @@ import {
   logoutStudent,
   registerStudent,
   requestPasswordReset,
+  updateStudentProfile,
 } from "../server/auth.functions";
 
 type User = {
@@ -21,10 +22,11 @@ type Props = { lang: "es" | "en" };
 export default function AuthControls({ lang }: Props) {
   const es = lang === "es";
   const [user, setUser] = useState<User | null>(null);
-  const [mode, setMode] = useState<"login" | "register" | "forgot" | null>(null);
+  const [mode, setMode] = useState<"login" | "register" | "forgot" | "profile" | null>(null);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -36,11 +38,12 @@ export default function AuthControls({ lang }: Props) {
     return () => { active = false; };
   }, []);
 
-  function open(next: "login" | "register" | "forgot") {
+  function open(next: "login" | "register" | "forgot" | "profile") {
     setMode(next);
     setMessage("");
     setError("");
     setPassword("");
+    if (next === "profile" && user) { setFullName(user.fullName); setPhotoUrl(user.photoUrl ?? ""); }
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -49,6 +52,13 @@ export default function AuthControls({ lang }: Props) {
     setError("");
     setMessage("");
     try {
+      if (mode === "profile") {
+        const updated = await updateStudentProfile({ data: { fullName, photoUrl: photoUrl.trim() ? photoUrl.trim() : null } });
+        setUser(updated as User);
+        setMode(null);
+        setBusy(false);
+        return;
+      }
       if (mode === "register") {
         await registerStudent({ data: { fullName, email, password } });
       } else if (mode === "login") {
@@ -91,7 +101,7 @@ export default function AuthControls({ lang }: Props) {
     <>
       {user ? (
         <div className="auth-user">
-          <span className="auth-user-name">{user.fullName}</span>
+          <button type="button" className="auth-user-name auth-profile-button" onClick={() => open("profile")}>{user.fullName}</button>
           <button type="button" className="auth-trigger" onClick={signOut} disabled={busy}>
             {es ? "Cerrar sesión" : "Sign out"}
           </button>
@@ -117,23 +127,26 @@ export default function AuthControls({ lang }: Props) {
             <h2 id="auth-title">
               {mode === "register" ? (es ? "Crear cuenta de estudiante" : "Create a student account")
                 : mode === "forgot" ? (es ? "Recuperar contraseña" : "Reset password")
-                  : (es ? "Bienvenido de nuevo" : "Welcome back")}
+                  : mode === "profile" ? (es ? "Mi perfil" : "My profile")
+                    : (es ? "Bienvenido de nuevo" : "Welcome back")}
             </h2>
             <p>{mode === "register"
               ? (es ? "Regístrate para inscribirte y guardar tu avance." : "Create an account to enroll and save your progress.")
               : mode === "forgot"
                 ? (es ? "Te enviaremos instrucciones al correo asociado a tu cuenta." : "We will email instructions to the address associated with your account.")
-                : (es ? "Accede a tus cursos y continúa aprendiendo." : "Access your courses and continue learning.")}</p>
+                : mode === "profile"
+                  ? (es ? `Miembro desde ${new Date(user?.createdAt ?? Date.now()).toLocaleDateString("es-PA")}.` : `Member since ${new Date(user?.createdAt ?? Date.now()).toLocaleDateString("en-US")}.`)
+                  : (es ? "Accede a tus cursos y continúa aprendiendo." : "Access your courses and continue learning.")}</p>
             <form onSubmit={submit}>
               {mode === "register" && (
                 <label>{es ? "Nombre completo" : "Full name"}
                   <input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" minLength={2} maxLength={120} required />
                 </label>
               )}
-              <label>{es ? "Correo electrónico" : "Email"}
+              {mode !== "profile" && <label>{es ? "Correo electrónico" : "Email"}
                 <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength={254} required />
               </label>
-              {mode !== "forgot" && (
+              {mode === "login" || mode === "register" ? (
                 <label>{es ? "Contraseña" : "Password"}
                   <input type="password" value={password} onChange={(event) => setPassword(event.target.value)}
                     autoComplete={mode === "register" ? "new-password" : "current-password"}
@@ -147,13 +160,14 @@ export default function AuthControls({ lang }: Props) {
                 {busy ? (es ? "Procesando…" : "Processing…")
                   : mode === "register" ? (es ? "Crear cuenta" : "Create account")
                     : mode === "forgot" ? (es ? "Enviar instrucciones" : "Send instructions")
-                      : (es ? "Iniciar sesión" : "Sign in")}
+                      : mode === "profile" ? (es ? "Guardar perfil" : "Save profile")
+                        : (es ? "Iniciar sesión" : "Sign in")}
               </button>
             </form>
             {mode === "login" && <button className="auth-text-button" onClick={() => open("forgot")}>{es ? "¿Olvidaste tu contraseña?" : "Forgot your password?"}</button>}
             <div className="auth-switch">
-              {mode !== "login" && <button onClick={() => open("login")}>{es ? "Ya tengo una cuenta" : "I already have an account"}</button>}
-              {mode !== "register" && <button onClick={() => open("register")}>{es ? "Crear una cuenta" : "Create an account"}</button>}
+              {mode !== "login" && mode !== "profile" && <button onClick={() => open("login")}>{es ? "Ya tengo una cuenta" : "I already have an account"}</button>}
+              {mode !== "register" && mode !== "profile" && <button onClick={() => open("register")}>{es ? "Crear una cuenta" : "Create an account"}</button>}
             </div>
           </section>
         </div>
