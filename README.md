@@ -26,7 +26,7 @@ Importar `SantosV06/EducacionVNE`, utilizar el preset Vite, comando `npm run bui
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Selector de interfaz Español / English.
-- Cursos iniciales English A1 y Español A1.\n- Matemáticas: 12 programas, 53 lecciones y 65 ejercicios guiados con soluciones paso a paso, en español e inglés.
+- Rutas de Inglés A1–B2 y Español A1.\n- Matemáticas: 12 programas, 53 lecciones y 65 ejercicios guiados con soluciones paso a paso, en español e inglés.
 - Progreso demostrativo local en el navegador; todavía no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
