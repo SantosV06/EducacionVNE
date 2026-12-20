@@ -8,6 +8,7 @@ import { advancedMathPractice } from "./math-advanced-practice";
 import { englishCourses } from "./english-courses";
 import { englishSupplementCourses } from "./english-supplement";
 import { mathSupplementCourses } from "./math-supplement";
+import { mathSupplementPractice } from "./math-supplement-practice";
 import { englishPractice } from "./english-practice";
 
 const englishCoreCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
@@ -185,7 +186,9 @@ function App() {
 
   const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
   const currentQuiz = activeLesson?.quiz;
-  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? advancedMathPractice[activeCourse.id] ?? [] : [];
+  const lessonExercises = activeCourse?.language === "math"
+    ? [...(mathPractice[activeCourse.id] ?? []), ...(advancedMathPractice[activeCourse.id] ?? []), ...(mathSupplementPractice[activeCourse.id] ?? [])]
+    : [];
   const currentAssessmentQuestion = assessmentQuestions[assessmentIndex];
   const assessmentScore = assessmentResponses.reduce((score, response, index) => score + (response === assessmentQuestions[index]?.quiz?.answer ? 1 : 0), 0);
   const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
