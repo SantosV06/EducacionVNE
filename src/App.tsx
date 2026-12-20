@@ -161,7 +161,9 @@ function App() {
   const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? advancedMathPractice[activeCourse.id] ?? [] : [];
   const currentAssessmentQuestion = assessmentQuestions[assessmentIndex];
   const assessmentScore = assessmentResponses.reduce((score, response, index) => score + (response === assessmentQuestions[index]?.quiz?.answer ? 1 : 0), 0);
-  const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;\n  const levelPractice = activeCourse?.language === "english" ? englishPractice[activeCourse.level] : undefined;\n  const activeListening = levelPractice?.listening[selectedListeningIndex] ?? levelPractice?.listening[0];
+  const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
+  const levelPractice = activeCourse?.language === "english" ? englishPractice[activeCourse.level] : undefined;
+  const activeListening = levelPractice?.listening[selectedListeningIndex] ?? levelPractice?.listening[0];
 
   return (
     <div className="app-shell">
