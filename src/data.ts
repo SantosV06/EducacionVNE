@@ -1,7 +1,7 @@
 export type Language = "es" | "en";
 export type Course = {
   id: string;
-  language: "english" | "spanish";
+  language: "english" | "spanish" | "math";
   level: string;
   title: Record<Language, string>;
   description: Record<Language, string>;
