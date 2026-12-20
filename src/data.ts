@@ -85,7 +85,7 @@ export const courses: Course[] = [
     id: "spanish-a1",
     language: "spanish",
     level: "A1",
-    title: { es: "Español desde cero", en: "Spanish from zero" },
+    title: { es: "Español para extranjeros · A1", en: "Spanish for foreign learners · A1" },
     description: { es: "Aprende a presentarte, construir oraciones sencillas y desenvolverte en conversaciones cotidianas.", en: "Learn to introduce yourself, build simple sentences and take part in everyday conversations." },
     lessons: [
       {

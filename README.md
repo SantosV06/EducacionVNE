@@ -4,7 +4,7 @@ Plataforma educativa gratuita de Fundación Venezuela Nueva Esperanza.
 
 ## Estado
 
-Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1 y Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad y Electrónica permanecen como siguientes etapas.
+Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1–B1 y una unidad especial de variedades del español, además de Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad y Electrónica permanecen como siguientes etapas.
 
 ## Desarrollo
 
@@ -22,7 +22,7 @@ npm run build
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Interfaz en Español e Inglés.
-- 18 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español A1 y 12 programas de Matemáticas.
+- 21 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español (A1, A2, B1 y variedades del español) y 12 programas de Matemáticas.
 - Progreso demostrativo local en el navegador; no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
@@ -43,6 +43,19 @@ Cada lección incluye explicación en español e inglés, ejemplos y una pregunt
 Además, hay **16 actividades guiadas de Listening y Speaking**: dos de comprensión auditiva y dos de expresión oral por nivel A1–B2. Los diálogos pueden reproducirse con la síntesis de voz disponible en el navegador, a velocidad normal o lenta, con transcripción opcional y preguntas de comprensión. Las actividades orales incluyen situaciones, expresiones útiles, guías de pronunciación y respuestas modelo.
 
 La reproducción depende de las voces instaladas en el dispositivo. La plataforma no graba audio, no solicita acceso al micrófono, no reconoce el habla ni califica automáticamente la pronunciación. La práctica oral es de autoevaluación. El contenido no sustituye una prueba oficial ni certifica niveles MCER.
+
+## Español para extranjeros: cobertura curricular
+
+La ruta de Español para extranjeros incorpora **67 lecciones** organizadas según el nivel MCER y una unidad de diversidad lingüística:
+
+| Nivel | Lecciones | Contenidos |
+|---|---:|---|
+| A1 | 24 | Alfabeto, pronunciación, saludos, presentaciones, pronombres, ser y estar, artículos, género y número, sustantivos, adjetivos, presente, verbos regulares e irregulares, números, calendario, hora, familia, alimentación, hogar, profesiones, países, nacionalidades y preguntas básicas. |
+| A2 | 22 | Tiempos pasados y sus contrastes, futuro próximo y simple, verbos reflexivos, objetos directo e indirecto, comparativos, superlativos, preposiciones, adverbios, conectores, imperativo, gustos, instrucciones, descripción de lugares, narración, necesidades, comercio y conversaciones cotidianas. |
+| B1 | 20 | Subjuntivo presente y pasado, condicional simple y compuesto, condicionales, voz pasiva, estilo directo e indirecto, perífrasis, subordinadas, relativos, concordancia, tiempos compuestos, argumentación, opiniones, redacción formal, comprensión e interpretación, presentaciones y español profesional y académico. |
+| Unidad especial | 1 | Variedades del español en América Latina, España y otras comunidades: pronunciación, vocabulario, tratamientos y diferencias gramaticales. |
+
+Cada lección ofrece explicación bilingüe, ejemplo contextualizado y vocabulario clave. La unidad de variedades presenta el español como una lengua pluricéntrica y reconoce la legitimidad de sus distintas comunidades de habla.
 
 ## Matemáticas: cobertura curricular
 

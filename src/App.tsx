@@ -10,6 +10,7 @@ import { englishSupplementCourses } from "./english-supplement";
 import { mathSupplementCourses } from "./math-supplement";
 import { mathSupplementPractice } from "./math-supplement-practice";
 import { englishPractice } from "./english-practice";
+import { spanishCourses, spanishA1Lessons } from "./spanish-courses";
 
 const englishCoreCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
 const englishTransversalCourse = englishSupplementCourses.find((course) => course.level === "Transversal");
@@ -38,7 +39,11 @@ const allMathCourses = mathCoreCourses.map((course) => {
 const allEnglishCourses = englishTransversalCourse
   ? [...expandedEnglishCourses, englishTransversalCourse]
   : expandedEnglishCourses;
-const allCourses = [...courses.filter((course) => course.language !== "english"), ...allEnglishCourses, ...allMathCourses];
+const expandedSpanishCourses = courses.filter((course) => course.language === "spanish").map((course) => ({
+  ...course,
+  lessons: spanishA1Lessons
+}));
+const allCourses = [...expandedSpanishCourses, ...spanishCourses, ...allEnglishCourses, ...allMathCourses];
 
 const copy = {
   es: {
