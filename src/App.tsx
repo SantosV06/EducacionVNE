@@ -3,8 +3,11 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, 
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
+import { advancedMathCourses } from "./math-advanced";
+import { advancedMathPractice } from "./math-advanced-practice";
 
-const allCourses = [...courses, ...mathCourses];
+const allMathCourses = [...mathCourses, ...advancedMathCourses];
+const allCourses = [...courses, ...allMathCourses];
 
 const copy = {
   es: {
@@ -46,6 +49,11 @@ function App() {
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [expandedExercises, setExpandedExercises] = useState<string[]>([]);
+  const [assessmentQuestions, setAssessmentQuestions] = useState<Lesson[]>([]);
+  const [assessmentIndex, setAssessmentIndex] = useState(0);
+  const [assessmentResponses, setAssessmentResponses] = useState<number[]>([]);
+  const [assessmentAnswer, setAssessmentAnswer] = useState<number | null>(null);
+  const [assessmentChecked, setAssessmentChecked] = useState(false);
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
@@ -57,6 +65,36 @@ function App() {
     const searchText = (course.title[lang] + " " + course.description[lang] + " " + course.lessons.map((lesson) => lesson.title[lang]).join(" ")).toLowerCase();
     return matchesFilter && searchText.includes(query.toLowerCase());
   }), [filter, query, lang]);
+
+  function startCumulativeAssessment() {
+    const pool = allMathCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
+    const shuffled = [...pool];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    setAssessmentQuestions(shuffled.slice(0, 10));
+    setAssessmentIndex(0);
+    setAssessmentResponses([]);
+    setAssessmentAnswer(null);
+    setAssessmentChecked(false);
+  }
+
+  function checkAssessmentAnswer() {
+    if (assessmentAnswer === null) return;
+    setAssessmentResponses((current) => {
+      const updated = [...current];
+      updated[assessmentIndex] = assessmentAnswer;
+      return updated;
+    });
+    setAssessmentChecked(true);
+  }
+
+  function nextAssessmentQuestion() {
+    setAssessmentIndex((current) => current + 1);
+    setAssessmentAnswer(null);
+    setAssessmentChecked(false);
+  }
 
   function markComplete(lessonId: string) {
     const updated = done.includes(lessonId) ? done : [...done, lessonId];
@@ -88,7 +126,9 @@ function App() {
 
   const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
   const currentQuiz = activeLesson?.quiz;
-  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? [] : [];
+  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? advancedMathPractice[activeCourse.id] ?? [] : [];
+  const currentAssessmentQuestion = assessmentQuestions[assessmentIndex];
+  const assessmentScore = assessmentResponses.reduce((score, response, index) => score + (response === assessmentQuestions[index]?.quiz?.answer ? 1 : 0), 0);
   const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
 
   return (
@@ -142,6 +182,17 @@ function App() {
                     </article>;
                   })}
                 </div>
+              </section>}
+              {activeCourse.language === "math" && <section className="assessment-box">
+                <div className="assessment-heading"><div><span className="course-kicker">{lang === "es" ? "REPASO GENERAL" : "CUMULATIVE REVIEW"}</span><h3>{lang === "es" ? "Evaluación acumulativa" : "Cumulative assessment"}</h3></div><span className="assessment-tag">{lang === "es" ? "10 preguntas" : "10 questions"}</span></div>
+                <p>{lang === "es" ? "Pon a prueba lo aprendido en los programas de Matemáticas. El sistema selecciona diez preguntas al azar y corrige cada respuesta." : "Test what you have learned across the Mathematics programs. The system randomly selects ten questions and grades each answer."}</p>
+                {assessmentQuestions.length === 0 ? <button className="assessment-primary" onClick={startCumulativeAssessment}>{lang === "es" ? "Iniciar evaluación aleatoria" : "Start random assessment"}<ArrowRight size={15}/></button> : assessmentIndex < assessmentQuestions.length && currentAssessmentQuestion?.quiz ? <div className="assessment-question">
+                  <div className="assessment-progress"><span>{lang === "es" ? "Pregunta" : "Question"} {assessmentIndex + 1} / {assessmentQuestions.length}</span><strong>{assessmentScore} {lang === "es" ? "correctas" : "correct"}</strong></div>
+                  <div className="assessment-track"><span style={{width: ((assessmentIndex + 1) / assessmentQuestions.length * 100) + "%"}}/></div>
+                  <h4>{currentAssessmentQuestion.quiz.question[lang]}</h4>
+                  <div className="quiz-options">{currentAssessmentQuestion.quiz.options[lang].map((option, index) => <button key={option} className={assessmentAnswer === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setAssessmentAnswer(index);setAssessmentChecked(false);}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div>
+                  {!assessmentChecked ? <button className="assessment-primary" disabled={assessmentAnswer === null} onClick={checkAssessmentAnswer}>{lang === "es" ? "Corregir respuesta" : "Check answer"}<ArrowRight size={15}/></button> : <><div className={assessmentAnswer === currentAssessmentQuestion.quiz.answer ? "quiz-feedback good" : "quiz-feedback retry"}><strong>{assessmentAnswer === currentAssessmentQuestion.quiz.answer ? (lang === "es" ? "Respuesta correcta" : "Correct answer") : (lang === "es" ? "Respuesta incorrecta" : "Incorrect answer")}</strong><p>{currentAssessmentQuestion.quiz.explanation[lang]}</p></div><button className="assessment-primary" onClick={nextAssessmentQuestion}>{assessmentIndex === assessmentQuestions.length - 1 ? (lang === "es" ? "Ver resultado" : "See results") : (lang === "es" ? "Siguiente pregunta" : "Next question")}<ArrowRight size={15}/></button></>}
+                </div> : <div className="assessment-result"><strong>{assessmentScore} / {assessmentQuestions.length}</strong><span>{lang === "es" ? "Respuestas correctas" : "Correct answers"} · {Math.round(assessmentScore / assessmentQuestions.length * 100)}%</span><button className="assessment-primary" onClick={startCumulativeAssessment}>{lang === "es" ? "Repetir con nuevas preguntas" : "Try a new random set"}<ArrowRight size={15}/></button></div>}
               </section>}
               <div className="lesson-actions"><button className="complete-button" onClick={() => markComplete(activeLesson.id)}><Check size={16}/>{done.includes(activeLesson.id) ? t.completed : t.complete}</button><div className="lesson-paging"><button disabled={lessonIndex <= 0} onClick={() => openLesson(activeCourse.lessons[lessonIndex - 1])}><ArrowLeft size={15}/>{t.previous}</button><button disabled={lessonIndex >= activeCourse.lessons.length - 1} onClick={() => openLesson(activeCourse.lessons[lessonIndex + 1])}>{t.next}<ArrowRight size={15}/></button></div></div>
             </article>

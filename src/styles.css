@@ -23,3 +23,22 @@
 .solution-answer span{color:#718078;font-size:11px;font-weight:700}
 .solution-answer strong{color:#214d36;font-size:13px;text-align:right}
 @media(max-width:680px){.math-practice-box{padding:17px;margin-top:25px}.math-practice-heading h3{font-size:20px}.math-exercise{padding:14px}.solution-answer{flex-direction:column;gap:6px}.solution-answer strong{text-align:left}}
+
+
+.assessment-box{margin-top:34px;padding:25px;border:1px solid #dfe8e1;border-radius:15px;background:#fff}
+.assessment-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px}
+.assessment-heading h3{margin:7px 0 0;color:#1d3b30;font:700 23px Manrope,sans-serif;letter-spacing:-.5px}
+.assessment-tag{padding:7px 10px;border-radius:20px;background:#edf3ed;color:#52735f;font-size:11px;font-weight:700;white-space:nowrap}
+.assessment-box>p{margin:12px 0 18px;color:#718078;font-size:13px;line-height:1.7}
+.assessment-primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 15px;border:0;border-radius:8px;background:#315e48;color:#fff;font-size:11px;font-weight:750}
+.assessment-primary:disabled{opacity:.45;cursor:not-allowed}
+.assessment-question{padding-top:7px}
+.assessment-progress{display:flex;justify-content:space-between;gap:12px;color:#7b8980;font-size:10px}
+.assessment-progress strong{color:#3d7050}
+.assessment-track{height:5px;margin:9px 0 18px;border-radius:6px;background:#edf2ec;overflow:hidden}
+.assessment-track span{display:block;height:100%;background:#6da27c;transition:width .2s ease}
+.assessment-question h4{margin:0 0 13px;color:#253c32;font-size:14px;line-height:1.65}
+.assessment-result{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px}
+.assessment-result>strong{color:#315e48;font:700 27px Manrope}
+.assessment-result>span{margin-right:auto;color:#718078;font-size:11px}
+@media(max-width:680px){.assessment-box{padding:17px;margin-top:25px}.assessment-heading h3{font-size:20px}.assessment-result{align-items:flex-start}.assessment-result>span{width:100%;margin:0}.assessment-result .assessment-primary{width:100%}}
