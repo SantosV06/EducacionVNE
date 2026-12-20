@@ -4,7 +4,7 @@ Plataforma educativa gratuita de Fundación Venezuela Nueva Esperanza.
 
 ## Estado
 
-Catálogo público bilingüe ES/EN con rutas de Inglés A1–B2, Español A1 y Matemáticas desde fundamentos hasta nivel universitario. Electricidad y Electrónica permanecen como siguientes etapas.
+Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1 y Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad y Electrónica permanecen como siguientes etapas.
 
 ## Desarrollo
 
@@ -18,52 +18,55 @@ npm run dev
 npm run build
 ```
 
-## Despliegue en Vercel
-
-Importar `SantosV06/EducacionVNE`, utilizar el preset Vite, comando `npm run build` y directorio de salida `dist`. No se requieren variables de entorno para la primera versión.
-
-## Alcance inicial
+## Alcance de la plataforma
 
 - Acceso público sin registro para consultar lecciones y practicar.
-- Selector de interfaz Español / English.
-- Rutas de Inglés A1–B2 y Español A1.\n- Matemáticas: 12 programas, 53 lecciones y 65 ejercicios guiados con soluciones paso a paso, en español e inglés.
-- Progreso demostrativo local en el navegador; todavía no equivale a progreso sincronizado en una cuenta.
+- Interfaz en Español e Inglés.
+- 17 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español A1 y 12 programas de Matemáticas.
+- Progreso demostrativo local en el navegador; no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
+## Inglés: cobertura curricular
 
-## Matemáticas
+La ruta contiene **51 lecciones** distribuidas por nivel:
 
-La ruta de Matemáticas incluye 12 programas y 53 lecciones: aritmética, preálgebra, álgebra, geometría, trigonometría, funciones y precálculo, cálculo diferencial e integral, estadística y probabilidad, álgebra lineal, ecuaciones diferenciales y métodos numéricos.
+| Nivel | Lecciones | Contenidos |
+|---|---:|---|
+| A1 | 13 | Alfabeto y pronunciación, saludos, información personal, pronombres, *to be*, artículos, sustantivos, adjetivos, números, fechas, presente simple, rutinas, familia, hogar, alimentación, *there is/are*, preposiciones, WH questions, *can/can't* y conversaciones cotidianas. |
+| A2 | 14 | Pasado simple, verbos regulares e irregulares, pasado continuo, futuro con *going to/will*, presente continuo y contraste con presente simple, comparativos, superlativos, contables e incontables, cuantificadores, modales, adverbios, pronombres, posesivos, gerundios e infinitivos, direcciones, compras, salud, clima, viajes y experiencias pasadas. |
+| B1 | 14 | *Present perfect*, *present perfect continuous*, pasado simple, *past perfect*, *future continuous*, primer, segundo y tercer condicional, voz pasiva, estilo indirecto, cláusulas relativas definitorias y no definitorias, modales de deducción, *phrasal verbs*, *collocations*, formación de palabras, conectores, oraciones complejas, escritura argumentativa, lectura, escucha, expresión oral, entrevistas y comunicación profesional. |
+| B2 | 6 | Deducción y especulación con modales, condicionales mixtos, cohesión argumentativa, inversión enfática, ensayos y comunicación profesional avanzada. |
+| Transversal | 4 | Pronunciación, comprensión auditiva, vocabulario temático y conversación. |
 
-Cada programa incorpora una práctica guiada con ejercicios y procedimientos desplegables. En total hay 65 problemas resueltos y disponibles en español e inglés. El bloque de métodos numéricos incluye práctica de:
+Cada lección incluye explicación en español e inglés, ejemplos y una pregunta de comprobación. Los cursos de Inglés disponen de una evaluación acumulativa aleatoria de diez preguntas. La evaluación toma preguntas de todos los niveles de Inglés, sin mezclarlas con Matemáticas.
 
-- Error absoluto, relativo y porcentual.
-- Bisección y Newton-Raphson.
-- Jacobi, Gauss-Seidel y Gauss-Jordan.
-- Interpolación de Lagrange, interpolación y extrapolación lineal.
-- Regresión lineal, cuadrática y exponencial.
-- Euler mejorado (Heun).
-- Integración por trapecios y Simpson 1/3.
+Además, hay **16 actividades guiadas de Listening y Speaking**: dos de comprensión auditiva y dos de expresión oral por nivel A1–B2. Los diálogos pueden reproducirse con la síntesis de voz disponible en el navegador, a velocidad normal o lenta, con transcripción opcional y preguntas de comprensión. Las actividades orales incluyen situaciones, expresiones útiles, guías de pronunciación y respuestas modelo.
 
-El progreso se conserva localmente en el navegador del dispositivo. No hay cuentas, sincronización en la nube, pagos ni certificados en esta etapa.
+La reproducción depende de las voces instaladas en el dispositivo. La plataforma no graba audio, no solicita acceso al micrófono, no reconoce el habla ni califica automáticamente la pronunciación. La práctica oral es de autoevaluación. El contenido no sustituye una prueba oficial ni certifica niveles MCER.
 
+## Matemáticas: cobertura curricular
 
-### Matemáticas avanzadas para ingeniería
+La ruta de Matemáticas comprende **12 programas y 73 lecciones**, desde aritmética hasta herramientas universitarias de ingeniería. Los contenidos cubren:
 
-El programa universitario avanzado incorpora números complejos y forma polar, funciones de varias variables, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y Runge-Kutta de cuarto orden.
+- **Aritmética y fundamentos:** conjuntos numéricos, naturales, enteros, racionales, irracionales y reales; operaciones, jerarquía, propiedades, fracciones, decimales, porcentajes, razones, proporciones, reglas de tres, potencias, raíces, notación científica, valor absoluto, divisibilidad, primos, MCD, MCM y conversión de unidades.
+- **Álgebra:** variables, constantes, expresiones, términos semejantes, polinomios, productos notables, factorización, fracciones algebraicas, ecuaciones lineales y cuadráticas, sistemas por sustitución, igualación y eliminación, desigualdades, inecuaciones, ecuaciones racionales y radicales, exponentes, logaritmos y funciones.
+- **Geometría:** puntos, rectas, planos, ángulos, triángulos, Pitágoras, congruencia, semejanza, cuadriláteros, polígonos, circunferencia, círculo, perímetros, áreas, volúmenes, prismas, pirámides, cilindros, conos, esferas, distancia, punto medio, rectas y pendientes.
+- **Trigonometría:** grados y radianes, triángulo rectángulo, seno, coseno, tangente, cotangente, secante, cosecante, identidades, ángulos notables, circunferencia unitaria, leyes de senos y cosenos, funciones, gráficas, ecuaciones, identidades de suma y diferencia y aplicaciones.
+- **Precálculo:** dominio, rango, funciones lineales, cuadráticas, polinómicas, racionales, exponenciales, logarítmicas y trigonométricas, composición, inversas y transformaciones.
+- **Cálculo diferencial e integral:** límites, continuidad, derivadas y reglas, cadena, derivación implícita, derivadas trigonométricas, exponenciales y logarítmicas, extremos, optimización, análisis de curvas, antiderivadas, integrales definidas e indefinidas, teorema fundamental, sustitución, partes, fracciones parciales, integrales trigonométricas, áreas, volúmenes y aplicaciones físicas.
+- **Estadística y probabilidad:** población, muestra, variables, frecuencias, gráficos, media, mediana, moda, varianza, desviación estándar, cuartiles, percentiles, probabilidad clásica y condicional, independencia, dependencia, Bayes, distribuciones discretas, binomial, normal e inferencia.
+- **Matemáticas para ingeniería:** complejos en forma rectangular y polar, matrices, determinantes, sistemas, Gauss, Gauss-Jordan, vectores, productos punto y cruz, espacios vectoriales, transformaciones lineales, EDO separables, lineales y de segundo orden, factor integrante, Laplace, Fourier, errores, bisección, Newton-Raphson, Lagrange, Jacobi, Gauss-Seidel, integración numérica, Euler, Euler modificado y Runge-Kutta.
 
-Cada tema incluye explicación bilingüe, comprobación de aprendizaje y práctica resuelta. La evaluación acumulativa selecciona diez preguntas aleatorias del banco de Matemáticas, corrige cada respuesta y presenta una puntuación final. Los resultados son locales y no se sincronizan entre dispositivos.
+Las lecciones incluyen explicaciones bilingües y preguntas de comprobación. La plataforma dispone además de **65 ejercicios guiados** con soluciones paso a paso y una evaluación acumulativa aleatoria de diez preguntas. La práctica numérica incluye errores absoluto, relativo y porcentual; interpolación y extrapolación; regresiones lineal, cuadrática y exponencial; bisección; Newton-Raphson; Jacobi; Gauss-Seidel; Gauss-Jordan; Euler mejorado (Heun); trapecios y Simpson 1/3.
 
+## Matemáticas avanzadas para ingeniería
 
-## Inglés
+El programa avanzado desarrolla números complejos, cálculo multivariable, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y métodos numéricos avanzados.
 
-La ruta de Inglés está organizada por niveles de referencia del MCER:
+## Límites actuales
 
-- **A1 — Principiante:** saludos, presentaciones, pronombres, verbo *to be*, artículos y presente simple.
-- **A2 — Elemental:** pasado simple, futuro con *going to* y *will*, comparativos y superlativos, cuantificadores, verbos modales e indicaciones en la ciudad.
-- **B1 — Intermedio:** present perfect frente a past simple, condicionales, voz pasiva, estilo indirecto, oraciones relativas y *phrasal verbs* para el trabajo.
-- **B2 — Intermedio alto:** deducción con modales, condicionales mixtos, conectores argumentativos, inversión enfática, redacción de ensayos y comunicación profesional.
+El progreso se conserva localmente en el navegador del dispositivo. No hay cuentas, sincronización en la nube, pagos, certificados oficiales, reconocimiento de voz ni calificación automática de pronunciación.
 
-Los niveles A2, B1 y B2 incluyen seis lecciones cada uno, explicaciones en español e inglés, vocabulario clave y preguntas de comprobación. Cada curso de Inglés permite iniciar una evaluación aleatoria de diez preguntas tomada de los niveles disponibles, con corrección inmediata y puntuación final.
+## Despliegue
 
-El contenido es de autoestudio: las evaluaciones son automáticas, pero no sustituyen una prueba oficial ni certifican el nivel MCER. La ruta incorpora 16 actividades guiadas de comunicación (dos de comprensión auditiva y dos de producción oral por nivel A1–B2). En Listening se pueden reproducir los diálogos con la síntesis de voz inglesa disponible en el navegador, escuchar a menor velocidad, consultar la transcripción y responder preguntas de comprensión. En Speaking se practican situaciones, respuestas estructuradas, expresiones útiles y recomendaciones de pronunciación, con respuestas modelo que se pueden escuchar.\n\nLa reproducción utiliza las voces instaladas en el dispositivo y puede variar según el navegador. La plataforma no graba audio, no solicita acceso al micrófono, no reconoce el habla ni califica automáticamente la pronunciación: la práctica oral es de autoevaluación.
+El proyecto utiliza Vite y puede desplegarse en Vercel con `npm run build` y el directorio de salida `dist`. No se han modificado configuraciones de despliegue ni se ha solicitado un despliegue como parte de esta ampliación.
