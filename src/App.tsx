@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, GraduationCap, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
+import AuthControls from "./components/AuthControls";
 import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
 import { advancedMathCourses } from "./math-advanced";
@@ -216,6 +217,7 @@ function App() {
           <a href="#iniciativa" onClick={() => setMenuOpen(false)}>{t.navAbout}</a>
           <button className="nav-cta" onClick={() => { setMenuOpen(false); document.getElementById("cursos")?.scrollIntoView({ behavior: "smooth" }); }}>{t.start}<ArrowRight size={15}/></button>
         </nav>
+        <AuthControls lang={lang} />
         <div className="language-switch" aria-label="Language selector">
           <Globe2 size={16}/>
           <button className={lang === "es" ? "selected" : ""} onClick={() => setLang("es")} aria-pressed={lang === "es"}>ES</button>
