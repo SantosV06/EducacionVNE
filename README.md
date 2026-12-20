@@ -92,3 +92,14 @@ El proyecto utiliza Vite y puede desplegarse en Vercel con `npm run build` y el 
 ## Electrónica: cobertura curricular
 
 El programa bilingüe de Electrónica incorpora **94 lecciones** en cinco módulos: electrónica básica (16), electrónica analógica (18), electrónica digital (28), microcontroladores y sistemas embebidos (20) y laboratorio de electrónica (12). Incluye componentes pasivos y semiconductores, rectificación y regulación, amplificadores, lógica combinacional y secuencial, microcontroladores, comunicaciones, medición, simulación y diagnóstico. Cada lección presenta explicación en español e inglés, vocabulario técnico y una pregunta de comprobación. Las prácticas de laboratorio deben realizarse con instrumentos adecuados, límites eléctricos respetados y supervisión competente cuando exista riesgo.
+
+
+## Autenticación y persistencia (fase en desarrollo)
+
+La migración de infraestructura a TanStack Start se está realizando de forma incremental. La primera etapa incorpora autenticación de estudiantes, sesiones persistentes y recuperación de contraseña mediante Neon y Brevo.
+
+- Ejecutar `src/db/schema.sql` en el SQL Editor de Neon antes de habilitar el registro.
+- Configurar las variables descritas en `.env.example`.
+- Las contraseñas se almacenan con Argon2id; las sesiones y los tokens de recuperación se guardan como hashes.
+- El avance local anterior no se considera progreso sincronizado. Inscripciones, avance por lección, panel de aprendizaje y evaluaciones persistentes se incorporarán en las fases posteriores.
+- La compilación de CI utiliza Node.js 22.12 o superior.
