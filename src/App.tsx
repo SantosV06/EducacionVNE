@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, Languages, Menu, Search, Sparkles, Target } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
+import { mathCourses } from "./math-courses";
+
+const allCourses = [...courses, ...mathCourses];
 
 const copy = {
   es: {
@@ -8,7 +11,7 @@ const copy = {
     eyebrow: "APRENDER ABRE CAMINOS", heroTitle: "El conocimiento es una oportunidad que debe estar al alcance de todos.", heroText: "Aprende a tu ritmo con recursos claros, prácticos y gratuitos. Empieza desde cero y avanza paso a paso.",
     explore: "Explorar programas", free: "Aprendizaje gratuito", self: "A tu propio ritmo", open: "Acceso abierto",
     coursesLabel: "PROGRAMAS DE APRENDIZAJE", coursesTitle: "Tu próximo paso empieza aquí", coursesText: "Programas diseñados para acompañarte desde los fundamentos hasta nuevas habilidades.",
-    all: "Todos", english: "Inglés", spanish: "Español", level: "Nivel", lessons: "lecciones", view: "Ver programa", soon: "Próximamente",
+    all: "Todos", english: "Inglés", spanish: "Español", mathematics: "Matemáticas", level: "Nivel", lessons: "lecciones", view: "Ver programa", soon: "Próximamente",
     methodEyebrow: "APRENDIZAJE CON PROPÓSITO", methodTitle: "Una forma sencilla de avanzar", methodText: "Sin barreras innecesarias. Cada curso organiza el conocimiento en pasos pequeños y comprensibles.",
     step1: "Elige tu camino", step1Text: "Explora los programas y encuentra el tema que se ajusta a tus objetivos.",
     step2: "Aprende paso a paso", step2Text: "Estudia lecciones breves con explicaciones, ejemplos y vocabulario útil.",
@@ -22,7 +25,7 @@ const copy = {
     eyebrow: "LEARNING OPENS DOORS", heroTitle: "Knowledge is an opportunity that should be within everyone's reach.", heroText: "Learn at your own pace with clear, practical and free resources. Start from the beginning and move forward step by step.",
     explore: "Explore programs", free: "Free learning", self: "At your own pace", open: "Open access",
     coursesLabel: "LEARNING PROGRAMS", coursesTitle: "Your next step starts here", coursesText: "Programs designed to guide you from the fundamentals to new skills.",
-    all: "All", english: "English", spanish: "Spanish", level: "Level", lessons: "lessons", view: "View program", soon: "Coming soon",
+    all: "All", english: "English", spanish: "Spanish", mathematics: "Mathematics", level: "Level", lessons: "lessons", view: "View program", soon: "Coming soon",
     methodEyebrow: "PURPOSEFUL LEARNING", methodTitle: "A simple way to move forward", methodText: "No unnecessary barriers. Each course organizes knowledge into small, understandable steps.",
     step1: "Choose your path", step1Text: "Explore the programs and find the subject that matches your goals.",
     step2: "Learn step by step", step2Text: "Study short lessons with explanations, examples and useful vocabulary.",
@@ -35,7 +38,7 @@ const copy = {
 
 function App() {
   const [lang, setLang] = useState<Language>("es");
-  const [filter, setFilter] = useState<"all" | "english" | "spanish">("all");
+  const [filter, setFilter] = useState<"all" | "english" | "spanish" | "math">("all");
   const [query, setQuery] = useState("");
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
@@ -47,7 +50,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const t = copy[lang];
 
-  const visibleCourses = useMemo(() => courses.filter((course) => {
+  const visibleCourses = useMemo(() => allCourses.filter((course) => {
     const matchesFilter = filter === "all" || course.language === filter;
     const searchText = (course.title[lang] + " " + course.description[lang] + " " + course.lessons.map((lesson) => lesson.title[lang]).join(" ")).toLowerCase();
     return matchesFilter && searchText.includes(query.toLowerCase());
@@ -133,13 +136,13 @@ function App() {
             <div className="hero-art"><div className="art-glow"/><div className="art-card card-back"><span className="art-dot">✳</span><small>LEARN · GROW · SHARE</small><div className="art-lines"><i/><i/><i/></div></div><div className="art-card card-front"><div className="art-card-top"><span className="art-icon"><BookOpen size={20}/></span><span className="art-pill">A1 · BEGINNER</span></div><div className="art-word">Hello<span>.</span></div><div className="art-translation">/həˈləʊ/ · hola</div><div className="art-divider"/><div className="art-mini-row"><span>My name is Ana.</span><span>→</span></div><div className="art-mini-row"><span>Nice to meet you.</span><span>✓</span></div><div className="art-progress"><span/></div><small>YOUR LEARNING JOURNEY</small></div><div className="floating-note"><span><Sparkles size={16}/></span><div><strong>One step at a time</strong><small>Small lessons. Real progress.</small></div></div><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/></div>
           </section>
           <section className="value-strip"><div><span className="value-icon"><BookOpen size={19}/></span><strong>{t.free}</strong></div><div><span className="value-icon"><Target size={19}/></span><strong>{t.self}</strong></div><div><span className="value-icon"><Globe2 size={19}/></span><strong>{t.open}</strong></div></section>
-          <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>02</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
-            <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
-            <div className="course-grid">{visibleCourses.map((course, index) => <article className={index % 2 ? "course-card course-card-warm" : "course-card"} key={course.id}><div className="course-visual"><div className="course-visual-top"><span>{course.language === "english" ? "ENGLISH" : "ESPAÑOL"}</span><span>{course.level}</span></div><div className={course.language === "english" ? "language-art english-art" : "language-art spanish-art"}>{course.language === "english" ? <><span className="big-letter">A</span><span className="small-word">hello</span><span className="art-star">✳</span></> : <><span className="big-letter">Ñ</span><span className="small-word">¡hola!</span><span className="art-star">✳</span></>}</div><div className="visual-caption">{course.language === "english" ? "LANGUAGE · COMMUNICATION" : "IDIOMA · COMUNICACIÓN"}</div></div><div className="course-card-body"><div className="course-meta"><span>{t.level} {course.level}</span><span><BookOpen size={14}/>{course.lessons.length} {t.lessons}</span></div><h3>{course.title[lang]}</h3><p>{course.description[lang]}</p><button className="course-link" onClick={() => openCourse(course)}>{t.view}<ArrowRight size={16}/></button></div></article>)}</div>
+          <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>{courses.length + mathCourses.length}</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
+            <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button><button className={filter === "math" ? "active" : ""} onClick={() => setFilter("math")}>{t.mathematics}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
+            <div className="course-grid">{visibleCourses.map((course, index) => <article className={index % 2 ? "course-card course-card-warm" : "course-card"} key={course.id}><div className="course-visual"><div className="course-visual-top"><span>{course.language === "english" ? "ENGLISH" : course.language === "spanish" ? "ESPAÑOL" : "MATEMÁTICAS"}</span><span>{course.level}</span></div><div className={course.language === "english" ? "language-art english-art" : "language-art spanish-art"}>{course.language === "english" ? <><span className="big-letter">A</span><span className="small-word">hello</span><span className="art-star">✳</span></> : course.language === "spanish" ? <><span className="big-letter">Ñ</span><span className="small-word">¡hola!</span><span className="art-star">✳</span></> : <><span className="big-letter">∑</span><span className="small-word">x² + y²</span><span className="art-star">π</span></>}</div><div className="visual-caption">{course.language === "english" ? "LANGUAGE · COMMUNICATION" : course.language === "spanish" ? "IDIOMA · COMUNICACIÓN" : "CIENCIA · RAZONAMIENTO"}</div></div><div className="course-card-body"><div className="course-meta"><span>{t.level} {course.level}</span><span><BookOpen size={14}/>{course.lessons.length} {t.lessons}</span></div><h3>{course.title[lang]}</h3><p>{course.description[lang]}</p><button className="course-link" onClick={() => openCourse(course)}>{t.view}<ArrowRight size={16}/></button></div></article>)}</div>
             {visibleCourses.length === 0 && <div className="empty-state">{t.empty}</div>}
           </section>
           <section className="method-section" id="metodo"><div className="section-wrap"><div className="section-heading centered"><div className="eyebrow">{t.methodEyebrow}</div><h2>{t.methodTitle}</h2><p>{t.methodText}</p></div><div className="steps-grid"><article><span className="step-number">01</span><div className="step-icon"><Search size={22}/></div><h3>{t.step1}</h3><p>{t.step1Text}</p></article><article><span className="step-number">02</span><div className="step-icon"><BookOpen size={22}/></div><h3>{t.step2}</h3><p>{t.step2Text}</p></article><article><span className="step-number">03</span><div className="step-icon"><Target size={22}/></div><h3>{t.step3}</h3><p>{t.step3Text}</p></article></div></div></section>
-          <section className="future-section section-wrap" id="iniciativa"><div className="future-copy"><div className="eyebrow dark">{t.departments}</div><h2>{t.departmentsTitle}</h2><p>{t.departmentsText}</p></div><div className="future-cards"><div><span className="future-icon math"><Target size={20}/></span><strong>{t.math}</strong><small>{t.soon}</small></div><div><span className="future-icon electricity"><Sparkles size={20}/></span><strong>{t.electricity}</strong><small>{t.soon}</small></div><div><span className="future-icon electronics"><Globe2 size={20}/></span><strong>{t.electronics}</strong><small>{t.soon}</small></div></div></section>
+          <section className="future-section section-wrap" id="iniciativa"><div className="future-copy"><div className="eyebrow dark">{t.departments}</div><h2>{t.departmentsTitle}</h2><p>{t.departmentsText}</p></div><div className="future-cards"><div><span className="future-icon electricity"><Sparkles size={20}/></span><strong>{t.electricity}</strong><small>{t.soon}</small></div><div><span className="future-icon electronics"><Globe2 size={20}/></span><strong>{t.electronics}</strong><small>{t.soon}</small></div></div></section>
         </main>
       )}
       <footer className="site-footer"><a className="footer-brand" href="#inicio" onClick={closeCourse}><span className="brand-mark"><GraduationCap size={21}/></span><strong>VNE Educación</strong></a><p>{t.footer}</p><div><span>{t.public}</span><span>·</span><span>{t.noCert}</span></div><small>© {new Date().getFullYear()} Fundación Venezuela Nueva Esperanza</small></footer>
