@@ -3,7 +3,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getDatabase } from "../db/index.server";
-import { createSession, getCurrentSession, revokeCurrentSession } from "./session.server";
+import { createSession, getCurrentSession, requireUser, revokeCurrentSession } from "./session.server";
 
 const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -119,4 +119,26 @@ export const resetStudentPassword = createServerFn({ method: "POST" })
       sql`DELETE FROM education_sessions WHERE user_id = ${String(rows[0].user_id)}`,
     ]);
     return { success: true };
+  });
+
+const profileSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  photoUrl: z.string().url().refine((value) => new URL(value).protocol === "https:").nullable().optional(),
+});
+
+export const updateStudentProfile = createServerFn({ method: "POST" })
+  .validator(profileSchema)
+  .handler(async ({ data }) => {
+    const user = await requireUser();
+    const sql = getDatabase();
+    const rows = await sql`
+      UPDATE education_users
+      SET full_name = ${data.fullName},
+          photo_url = ${data.photoUrl ?? null},
+          updated_at = NOW()
+      WHERE id = ${user.id}
+      RETURNING id, full_name AS "fullName", email, role,
+        photo_url AS "photoUrl", created_at AS "createdAt"
+    `;
+    return rows[0];
   });
