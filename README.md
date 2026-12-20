@@ -28,13 +28,13 @@ npm run build
 
 ## Inglés: cobertura curricular
 
-La ruta contiene **51 lecciones** distribuidas por nivel:
+La ruta contiene **52 lecciones** distribuidas por nivel:
 
 | Nivel | Lecciones | Contenidos |
 |---|---:|---|
 | A1 | 13 | Alfabeto y pronunciación, saludos, información personal, pronombres, *to be*, artículos, sustantivos, adjetivos, números, fechas, presente simple, rutinas, familia, hogar, alimentación, *there is/are*, preposiciones, WH questions, *can/can't* y conversaciones cotidianas. |
 | A2 | 14 | Pasado simple, verbos regulares e irregulares, pasado continuo, futuro con *going to/will*, presente continuo y contraste con presente simple, comparativos, superlativos, contables e incontables, cuantificadores, modales, adverbios, pronombres, posesivos, gerundios e infinitivos, direcciones, compras, salud, clima, viajes y experiencias pasadas. |
-| B1 | 14 | *Present perfect*, *present perfect continuous*, pasado simple, *past perfect*, *future continuous*, primer, segundo y tercer condicional, voz pasiva, estilo indirecto, cláusulas relativas definitorias y no definitorias, modales de deducción, *phrasal verbs*, *collocations*, formación de palabras, conectores, oraciones complejas, escritura argumentativa, lectura, escucha, expresión oral, entrevistas y comunicación profesional. |
+| B1 | 15 | *Present perfect*, *present perfect continuous*, pasado simple, *past perfect*, *future continuous*, primer, segundo y tercer condicional, voz pasiva, estilo indirecto, cláusulas relativas definitorias y no definitorias, modales de deducción, *phrasal verbs*, *collocations*, formación de palabras, conectores, oraciones complejas, escritura argumentativa, lectura, escucha, expresión oral, entrevistas y comunicación profesional. |
 | B2 | 6 | Deducción y especulación con modales, condicionales mixtos, cohesión argumentativa, inversión enfática, ensayos y comunicación profesional avanzada. |
 | Transversal | 4 | Pronunciación, comprensión auditiva, vocabulario temático y conversación. |
 
@@ -46,7 +46,7 @@ La reproducción depende de las voces instaladas en el dispositivo. La plataform
 
 ## Matemáticas: cobertura curricular
 
-La ruta de Matemáticas comprende **12 programas y 73 lecciones**, desde aritmética hasta herramientas universitarias de ingeniería. Los contenidos cubren:
+La ruta de Matemáticas comprende **12 programas y 74 lecciones**, desde aritmética hasta herramientas universitarias de ingeniería. Los contenidos cubren:
 
 - **Aritmética y fundamentos:** conjuntos numéricos, naturales, enteros, racionales, irracionales y reales; operaciones, jerarquía, propiedades, fracciones, decimales, porcentajes, razones, proporciones, reglas de tres, potencias, raíces, notación científica, valor absoluto, divisibilidad, primos, MCD, MCM y conversión de unidades.
 - **Álgebra:** variables, constantes, expresiones, términos semejantes, polinomios, productos notables, factorización, fracciones algebraicas, ecuaciones lineales y cuadráticas, sistemas por sustitución, igualación y eliminación, desigualdades, inecuaciones, ecuaciones racionales y radicales, exponentes, logaritmos y funciones.
