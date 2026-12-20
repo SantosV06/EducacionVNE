@@ -41,7 +41,7 @@ const allEnglishCourses = englishTransversalCourse
   : expandedEnglishCourses;
 const expandedSpanishCourses = courses.filter((course) => course.language === "spanish").map((course) => ({
   ...course,
-  lessons: [...course.lessons, ...spanishA1Lessons]
+  lessons: spanishA1Lessons
 }));
 const allCourses = [...expandedSpanishCourses, ...spanishCourses, ...allEnglishCourses, ...allMathCourses];
 
