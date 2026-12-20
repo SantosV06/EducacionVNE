@@ -22,7 +22,7 @@ npm run build
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Interfaz en Español e Inglés.
-- 22 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español (A1, A2, B1 y variedades del español), 12 programas de Matemáticas y Electricidad (125 lecciones).
+- 22 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español (A1, A2, B1 y variedades del español), 12 programas de Matemáticas y Electricidad (125 lecciones) y Electrónica (94 lecciones).
 - Progreso demostrativo local en el navegador; no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
@@ -87,3 +87,8 @@ El progreso se conserva localmente en el navegador del dispositivo. No hay cuent
 ## Despliegue
 
 El proyecto utiliza Vite y puede desplegarse en Vercel con `npm run build` y el directorio de salida `dist`. No se han modificado configuraciones de despliegue ni se ha solicitado un despliegue como parte de esta ampliación.
+
+
+## Electrónica: cobertura curricular
+
+El programa bilingüe de Electrónica incorpora **94 lecciones** en cinco módulos: electrónica básica (16), electrónica analógica (18), electrónica digital (28), microcontroladores y sistemas embebidos (20) y laboratorio de electrónica (12). Incluye componentes pasivos y semiconductores, rectificación y regulación, amplificadores, lógica combinacional y secuencial, microcontroladores, comunicaciones, medición, simulación y diagnóstico. Cada lección presenta explicación en español e inglés, vocabulario técnico y una pregunta de comprobación. Las prácticas de laboratorio deben realizarse con instrumentos adecuados, límites eléctricos respetados y supervisión competente cuando exista riesgo.
