@@ -1,0 +1,149 @@
+import { useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock3, Globe2, GraduationCap, Headphones, Languages, Menu, Play, Search, Sparkles, Target, X } from "lucide-react";
+import { courses, type Course, type Language, type Lesson } from "./data";
+
+const copy = {
+  es: {
+    navCourses: "Cursos", navMethod: "Cómo funciona", navAbout: "La iniciativa", start: "Explorar cursos",
+    eyebrow: "APRENDER ABRE CAMINOS", heroTitle: "El conocimiento es una oportunidad que debe estar al alcance de todos.", heroText: "Aprende a tu ritmo con recursos claros, prácticos y gratuitos. Empieza desde cero y avanza paso a paso.",
+    explore: "Explorar programas", free: "Aprendizaje gratuito", self: "A tu propio ritmo", open: "Acceso abierto",
+    coursesLabel: "PROGRAMAS DE APRENDIZAJE", coursesTitle: "Tu próximo paso empieza aquí", coursesText: "Programas diseñados para acompañarte desde los fundamentos hasta nuevas habilidades.",
+    all: "Todos", english: "Inglés", spanish: "Español", level: "Nivel", lessons: "lecciones", view: "Ver programa", soon: "Próximamente",
+    methodEyebrow: "APRENDIZAJE CON PROPÓSITO", methodTitle: "Una forma sencilla de avanzar", methodText: "Sin barreras innecesarias. Cada curso organiza el conocimiento en pasos pequeños y comprensibles.",
+    step1: "Elige tu camino", step1Text: "Explora los programas y encuentra el tema que se ajusta a tus objetivos.",
+    step2: "Aprende paso a paso", step2Text: "Estudia lecciones breves con explicaciones, ejemplos y vocabulario útil.",
+    step3: "Ponlo en práctica", step3Text: "Comprueba lo aprendido con actividades y preguntas de repaso.",
+    departments: "MÁS ÁREAS EN CAMINO", departmentsTitle: "El aprendizaje no se detiene en los idiomas", departmentsText: "Estamos preparando nuevos espacios de formación para ampliar las oportunidades de aprendizaje.",
+    math: "Matemáticas", electricity: "Electricidad", electronics: "Electrónica", footer: "Una iniciativa educativa de Fundación Venezuela Nueva Esperanza.", public: "Contenido abierto", noCert: "Sin certificados en esta etapa",
+    back: "Volver a cursos", contents: "Contenido del programa", lesson: "Lección", vocabulary: "Vocabulario clave", practice: "Comprueba lo aprendido", check: "Comprobar respuesta", correct: "¡Muy bien! Respuesta correcta.", incorrect: "Todavía no. Revisa la explicación e inténtalo de nuevo.", explanation: "Explicación", next: "Siguiente lección", previous: "Lección anterior", completed: "Lección completada", progress: "Progreso de este dispositivo", search: "Buscar cursos o temas", empty: "No encontramos cursos con esa búsqueda.", menu: "Abrir menú", close: "Cerrar"
+  },
+  en: {
+    navCourses: "Courses", navMethod: "How it works", navAbout: "Our initiative", start: "Explore courses",
+    eyebrow: "LEARNING OPENS DOORS", heroTitle: "Knowledge is an opportunity that should be within everyone's reach.", heroText: "Learn at your own pace with clear, practical and free resources. Start from the beginning and move forward step by step.",
+    explore: "Explore programs", free: "Free learning", self: "At your own pace", open: "Open access",
+    coursesLabel: "LEARNING PROGRAMS", coursesTitle: "Your next step starts here", coursesText: "Programs designed to guide you from the fundamentals to new skills.",
+    all: "All", english: "English", spanish: "Spanish", level: "Level", lessons: "lessons", view: "View program", soon: "Coming soon",
+    methodEyebrow: "PURPOSEFUL LEARNING", methodTitle: "A simple way to move forward", methodText: "No unnecessary barriers. Each course organizes knowledge into small, understandable steps.",
+    step1: "Choose your path", step1Text: "Explore the programs and find the subject that matches your goals.",
+    step2: "Learn step by step", step2Text: "Study short lessons with explanations, examples and useful vocabulary.",
+    step3: "Put it into practice", step3Text: "Check what you have learned with activities and review questions.",
+    departments: "MORE AREAS AHEAD", departmentsTitle: "Learning goes beyond languages", departmentsText: "We are preparing new learning spaces to expand educational opportunities.",
+    math: "Mathematics", electricity: "Electricity", electronics: "Electronics", footer: "An educational initiative by Fundación Venezuela Nueva Esperanza.", public: "Open content", noCert: "No certificates at this stage",
+    back: "Back to courses", contents: "Program contents", lesson: "Lesson", vocabulary: "Key vocabulary", practice: "Check what you learned", check: "Check answer", correct: "Great! Correct answer.", incorrect: "Not quite. Review the explanation and try again.", explanation: "Explanation", next: "Next lesson", previous: "Previous lesson", completed: "Lesson completed", progress: "Progress on this device", search: "Search courses or topics", empty: "No courses match your search.", menu: "Open menu", close: "Close"
+  }
+};
+
+function App() {
+  const [lang, setLang] = useState<Language>("es");
+  const [filter, setFilter] = useState<"all" | "english" | "spanish">("all");
+  const [query, setQuery] = useState("");
+  const [activeCourse, setActiveCourse] = useState<Course | null>(null);
+  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+  const [answer, setAnswer] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [done, setDone] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
+  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const t = copy[lang];
+
+  const visibleCourses = useMemo(() => courses.filter((course) => {
+    const matchesFilter = filter === "all" || course.language === filter;
+    const searchText = (course.title[lang] + " " + course.description[lang] + " " + course.lessons.map((lesson) => lesson.title[lang]).join(" ")).toLowerCase();
+    return matchesFilter && searchText.includes(query.toLowerCase());
+  }), [filter, query, lang]);
+
+  function markComplete(lessonId: string) {
+    const updated = done.includes(lessonId) ? done : [...done, lessonId];
+    setDone(updated);
+    try { localStorage.setItem("vne-education-progress", JSON.stringify(updated)); } catch { /* Storage may be unavailable. */ }
+  }
+
+  function openCourse(course: Course) {
+    setActiveCourse(course);
+    setActiveLesson(course.lessons[0]);
+    setAnswer(null);
+    setChecked(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openLesson(lesson: Lesson) {
+    setActiveLesson(lesson);
+    setAnswer(null);
+    setChecked(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function closeCourse() {
+    setActiveCourse(null);
+    setActiveLesson(null);
+    setAnswer(null);
+    setChecked(false);
+  }
+
+  const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
+  const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
+
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <a className="brand" href="#inicio" onClick={closeCourse} aria-label="VNE Educación, inicio">
+          <span className="brand-mark"><GraduationCap size={23} strokeWidth={1.8} /></span>
+          <span className="brand-copy"><strong>VNE <em>Educación</em></strong><small>FUNDACIÓN VENEZUELA NUEVA ESPERANZA</small></span>
+        </a>
+        <button className="mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}><Menu size={21} /></button>
+        <nav className={menuOpen ? "main-nav is-open" : "main-nav"}>
+          <a href="#cursos" onClick={() => setMenuOpen(false)}>{t.navCourses}</a>
+          <a href="#metodo" onClick={() => setMenuOpen(false)}>{t.navMethod}</a>
+          <a href="#iniciativa" onClick={() => setMenuOpen(false)}>{t.navAbout}</a>
+          <button className="nav-cta" onClick={() => { setMenuOpen(false); document.getElementById("cursos")?.scrollIntoView({ behavior: "smooth" }); }}>{t.start}<ArrowRight size={15}/></button>
+        </nav>
+        <div className="language-switch" aria-label="Language selector">
+          <Globe2 size={16}/>
+          <button className={lang === "es" ? "selected" : ""} onClick={() => setLang("es")} aria-pressed={lang === "es"}>ES</button>
+          <span>/</span>
+          <button className={lang === "en" ? "selected" : ""} onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
+        </div>
+      </header>
+
+      {activeCourse && activeLesson ? (
+        <main className="learning-view">
+          <div className="learning-topline"><button className="back-link" onClick={closeCourse}><ArrowLeft size={16}/>{t.back}</button><span>{activeCourse.title[lang]} · {activeCourse.level}</span></div>
+          <div className="learning-layout">
+            <aside className="lesson-sidebar">
+              <div className="sidebar-course"><span className="course-kicker">{activeCourse.level} · {activeCourse.lessons.length} {t.lessons}</span><h2>{activeCourse.title[lang]}</h2><div className="progress-label"><span>{t.progress}</span><strong>{progress}%</strong></div><div className="progress-track"><span style={{width: progress + "%"}}/></div></div>
+              <div className="lesson-list-title">{t.contents}</div>
+              {activeCourse.lessons.map((lesson, index) => <button key={lesson.id} className={activeLesson.id === lesson.id ? "lesson-nav active" : "lesson-nav"} onClick={() => openLesson(lesson)}><span className="lesson-number">{done.includes(lesson.id) ? <Check size={14}/> : String(index + 1).padStart(2,"0")}</span><span>{lesson.title[lang]}</span><small>{lesson.duration}</small></button>)}
+            </aside>
+            <article className="lesson-content">
+              <div className="lesson-meta"><span>{t.lesson} {lessonIndex + 1} / {activeCourse.lessons.length}</span><span><Clock3 size={14}/>{activeLesson.duration}</span></div>
+              <h1>{activeLesson.title[lang]}</h1>
+              <div className="lesson-prose">{activeLesson.content[lang].map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+              {activeLesson.vocabulary && <section className="vocabulary-box"><h3><Languages size={18}/>{t.vocabulary}</h3><div className="vocabulary-grid">{activeLesson.vocabulary.map((item) => <div key={item.term}><strong>{item.term}</strong><span>{item.meaning}</span></div>)}</div></section>}
+              {activeLesson.quiz && <section className="quiz-box"><div className="quiz-heading"><Target size={19}/><h3>{t.practice}</h3></div><p>{activeLesson.quiz.question[lang]}</p><div className="quiz-options">{activeLesson.quiz.options[lang].map((option, index) => <button key={option} className={answer === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setAnswer(index);setChecked(false);}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={answer === null} onClick={() => setChecked(true)}>{t.check}<ArrowRight size={15}/></button>{checked && <div className={answer === activeLesson.quiz.answer ? "quiz-feedback good" : "quiz-feedback retry"}>{answer === activeLesson.quiz.answer ? <Check size={17}/> : <Target size={17}/>}<div><strong>{answer === activeLesson.quiz.answer ? t.correct : t.incorrect}</strong><p>{t.explanation}: {activeLesson.quiz.explanation[lang]}</p></div></div>}</section>}
+              <div className="lesson-actions"><button className="complete-button" onClick={() => markComplete(activeLesson.id)}><Check size={16}/>{done.includes(activeLesson.id) ? t.completed : t.completed}</button><div className="lesson-paging"><button disabled={lessonIndex <= 0} onClick={() => openLesson(activeCourse.lessons[lessonIndex - 1])}><ArrowLeft size={15}/>{t.previous}</button><button disabled={lessonIndex >= activeCourse.lessons.length - 1} onClick={() => openLesson(activeCourse.lessons[lessonIndex + 1])}>{t.next}<ArrowRight size={15}/></button></div></div>
+            </article>
+          </div>
+        </main>
+      ) : (
+        <main>
+          <section className="hero" id="inicio">
+            <div className="hero-copy"><div className="eyebrow"><span/> {t.eyebrow}</div><h1>{t.heroTitle}</h1><p>{t.heroText}</p><div className="hero-actions"><button className="primary-button" onClick={() => document.getElementById("cursos")?.scrollIntoView({behavior:"smooth"})}>{t.explore}<ArrowRight size={17}/></button><span><BookOpen size={16}/>{t.free}</span></div><div className="hero-proof"><span><Check size={15}/>{t.self}</span><span><Check size={15}/>{t.open}</span></div></div>
+            <div className="hero-art"><div className="art-glow"/><div className="art-card card-back"><span className="art-dot">✳</span><small>LEARN · GROW · SHARE</small><div className="art-lines"><i/><i/><i/></div></div><div className="art-card card-front"><div className="art-card-top"><span className="art-icon"><BookOpen size={20}/></span><span className="art-pill">A1 · BEGINNER</span></div><div className="art-word">Hello<span>.</span></div><div className="art-translation">/həˈləʊ/ · hola</div><div className="art-divider"/><div className="art-mini-row"><span>My name is Ana.</span><span>→</span></div><div className="art-mini-row"><span>Nice to meet you.</span><span>✓</span></div><div className="art-progress"><span/></div><small>YOUR LEARNING JOURNEY</small></div><div className="floating-note"><span><Sparkles size={16}/></span><div><strong>One step at a time</strong><small>Small lessons. Real progress.</small></div></div><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/></div>
+          </section>
+          <section className="value-strip"><div><span className="value-icon"><BookOpen size={19}/></span><strong>{t.free}</strong></div><div><span className="value-icon"><Target size={19}/></span><strong>{t.self}</strong></div><div><span className="value-icon"><Globe2 size={19}/></span><strong>{t.open}</strong></div></section>
+          <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>02</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
+            <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
+            <div className="course-grid">{visibleCourses.map((course, index) => <article className={index % 2 ? "course-card course-card-warm" : "course-card"} key={course.id}><div className="course-visual"><div className="course-visual-top"><span>{course.language === "english" ? "ENGLISH" : "ESPAÑOL"}</span><span>{course.level}</span></div><div className={course.language === "english" ? "language-art english-art" : "language-art spanish-art"}>{course.language === "english" ? <><span className="big-letter">A</span><span className="small-word">hello</span><span className="art-star">✳</span></> : <><span className="big-letter">Ñ</span><span className="small-word">¡hola!</span><span className="art-star">✳</span></>}</div><div className="visual-caption">{course.language === "english" ? "LANGUAGE · COMMUNICATION" : "IDIOMA · COMUNICACIÓN"}</div></div><div className="course-card-body"><div className="course-meta"><span>{t.level} {course.level}</span><span><BookOpen size={14}/>{course.lessons.length} {t.lessons}</span></div><h3>{course.title[lang]}</h3><p>{course.description[lang]}</p><button className="course-link" onClick={() => openCourse(course)}>{t.view}<ArrowRight size={16}/></button></div></article>)}</div>
+            {visibleCourses.length === 0 && <div className="empty-state">{t.empty}</div>}
+          </section>
+          <section className="method-section" id="metodo"><div className="section-wrap"><div className="section-heading centered"><div className="eyebrow">{t.methodEyebrow}</div><h2>{t.methodTitle}</h2><p>{t.methodText}</p></div><div className="steps-grid"><article><span className="step-number">01</span><div className="step-icon"><Search size={22}/></div><h3>{t.step1}</h3><p>{t.step1Text}</p></article><article><span className="step-number">02</span><div className="step-icon"><BookOpen size={22}/></div><h3>{t.step2}</h3><p>{t.step2Text}</p></article><article><span className="step-number">03</span><div className="step-icon"><Target size={22}/></div><h3>{t.step3}</h3><p>{t.step3Text}</p></article></div></div></section>
+          <section className="future-section section-wrap" id="iniciativa"><div className="future-copy"><div className="eyebrow dark">{t.departments}</div><h2>{t.departmentsTitle}</h2><p>{t.departmentsText}</p></div><div className="future-cards"><div><span className="future-icon math"><Target size={20}/></span><strong>{t.math}</strong><small>{t.soon}</small></div><div><span className="future-icon electricity"><Sparkles size={20}/></span><strong>{t.electricity}</strong><small>{t.soon}</small></div><div><span className="future-icon electronics"><Globe2 size={20}/></span><strong>{t.electronics}</strong><small>{t.soon}</small></div></div></section>
+        </main>
+      )}
+      <footer className="site-footer"><a className="footer-brand" href="#inicio" onClick={closeCourse}><span className="brand-mark"><GraduationCap size={21}/></span><strong>VNE Educación</strong></a><p>{t.footer}</p><div><span>{t.public}</span><span>·</span><span>{t.noCert}</span></div><small>© {new Date().getFullYear()} Fundación Venezuela Nueva Esperanza</small></footer>
+    </div>
+  );
+}
+
+export default App;
