@@ -97,3 +97,5 @@
 .speaking-model>p{margin:7px 0 0;color:#405a49;font-size:12px;line-height:1.8}
 .speech-support-note{margin:14px 0 0;color:#8a968e;font-size:10px;line-height:1.6}
 @media(max-width:760px){.speaking-card-list{grid-template-columns:1fr}.english-practice-box{padding:17px;margin-top:25px}.english-practice-heading h3,.speaking-heading h3{font-size:19px}.listening-card,.speaking-card{padding:14px}}
+
+.electricity-art .big-letter{color:#f4c45d}.electricity-art .small-word{color:#e9f0fa;font-size:28px;transform:rotate(-5deg)}.electricity-art .art-star{color:#f4c45d;font-weight:800}
