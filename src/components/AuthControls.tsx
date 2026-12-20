@@ -138,14 +138,15 @@ export default function AuthControls({ lang }: Props) {
                   ? (es ? `Miembro desde ${new Date(user?.createdAt ?? Date.now()).toLocaleDateString("es-PA")}.` : `Member since ${new Date(user?.createdAt ?? Date.now()).toLocaleDateString("en-US")}.`)
                   : (es ? "Accede a tus cursos y continúa aprendiendo." : "Access your courses and continue learning.")}</p>
             <form onSubmit={submit}>
-              {mode === "register" && (
+              {(mode === "register" || mode === "profile") && (
                 <label>{es ? "Nombre completo" : "Full name"}
                   <input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" minLength={2} maxLength={120} required />
                 </label>
               )}
               {mode !== "profile" && <label>{es ? "Correo electrónico" : "Email"}
                 <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength={254} required />
-              </label>
+              </label>}
+              {mode === "profile" && <label>{es ? "URL de foto (opcional)" : "Photo URL (optional)"}<input type="url" value={photoUrl} onChange={(event) => setPhotoUrl(event.target.value)} placeholder="https://…" /></label>}
               {mode === "login" || mode === "register" ? (
                 <label>{es ? "Contraseña" : "Password"}
                   <input type="password" value={password} onChange={(event) => setPassword(event.target.value)}
