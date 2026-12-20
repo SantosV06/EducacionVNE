@@ -4,7 +4,7 @@ Plataforma educativa gratuita de Fundación Venezuela Nueva Esperanza.
 
 ## Estado
 
-Catálogo público bilingüe ES/EN con cursos iniciales de inglés y español y una ruta completa de Matemáticas. Electricidad y Electrónica permanecen como siguientes etapas.
+Catálogo público bilingüe ES/EN con rutas de Inglés A1–B2, Español A1 y Matemáticas desde fundamentos hasta nivel universitario. Electricidad y Electrónica permanecen como siguientes etapas.
 
 ## Desarrollo
 
@@ -53,3 +53,17 @@ El progreso se conserva localmente en el navegador del dispositivo. No hay cuent
 El programa universitario avanzado incorpora números complejos y forma polar, funciones de varias variables, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y Runge-Kutta de cuarto orden.
 
 Cada tema incluye explicación bilingüe, comprobación de aprendizaje y práctica resuelta. La evaluación acumulativa selecciona diez preguntas aleatorias del banco de Matemáticas, corrige cada respuesta y presenta una puntuación final. Los resultados son locales y no se sincronizan entre dispositivos.
+
+
+## Inglés
+
+La ruta de Inglés está organizada por niveles de referencia del MCER:
+
+- **A1 — Principiante:** saludos, presentaciones, pronombres, verbo *to be*, artículos y presente simple.
+- **A2 — Elemental:** pasado simple, futuro con *going to* y *will*, comparativos y superlativos, cuantificadores, verbos modales e indicaciones en la ciudad.
+- **B1 — Intermedio:** present perfect frente a past simple, condicionales, voz pasiva, estilo indirecto, oraciones relativas y *phrasal verbs* para el trabajo.
+- **B2 — Intermedio alto:** deducción con modales, condicionales mixtos, conectores argumentativos, inversión enfática, redacción de ensayos y comunicación profesional.
+
+Los niveles A2, B1 y B2 incluyen seis lecciones cada uno, explicaciones en español e inglés, vocabulario clave y preguntas de comprobación. Cada curso de Inglés permite iniciar una evaluación aleatoria de diez preguntas tomada de los niveles disponibles, con corrección inmediata y puntuación final.
+
+El contenido es de autoestudio: las evaluaciones son automáticas, pero no sustituyen una prueba oficial ni certifican el nivel MCER. La plataforma todavía no incluye reconocimiento de voz, evaluación oral ni escucha de audio nativa.
