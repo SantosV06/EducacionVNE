@@ -10,9 +10,34 @@ import { englishSupplementCourses } from "./english-supplement";
 import { mathSupplementCourses } from "./math-supplement";
 import { englishPractice } from "./english-practice";
 
-const allMathCourses = [...mathCourses, ...advancedMathCourses, ...mathSupplementCourses];
-const allEnglishCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses, ...englishSupplementCourses];
-const allCourses = [...courses, ...englishCourses, ...englishSupplementCourses, ...allMathCourses];
+const englishCoreCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
+const englishTransversalCourse = englishSupplementCourses.find((course) => course.level === "Transversal");
+const expandedEnglishCourses = englishCoreCourses.map((course) => {
+  const supplement = englishSupplementCourses.find((extra) => extra.level === course.level && extra.level !== "Transversal");
+  return supplement ? { ...course, lessons: [...course.lessons, ...supplement.lessons] } : course;
+});
+const mathSupplementTargets: Record<string, string> = {
+  "math-supp-arithmetic": "math-arithmetic",
+  "math-supp-algebra": "math-algebra",
+  "math-supp-geometry": "math-geometry",
+  "math-supp-trig": "math-trigonometry",
+  "math-supp-precalc": "math-functions",
+  "math-supp-differential": "math-calculus",
+  "math-supp-integral": "math-calculus",
+  "math-supp-statistics": "math-statistics",
+  "math-supp-engineering": "math-advanced-engineering"
+};
+const mathCoreCourses = [...mathCourses, ...advancedMathCourses];
+const allMathCourses = mathCoreCourses.map((course) => {
+  const extraLessons = mathSupplementCourses
+    .filter((extra) => mathSupplementTargets[extra.id] === course.id)
+    .flatMap((extra) => extra.lessons);
+  return extraLessons.length ? { ...course, lessons: [...course.lessons, ...extraLessons] } : course;
+});
+const allEnglishCourses = englishTransversalCourse
+  ? [...expandedEnglishCourses, englishTransversalCourse]
+  : expandedEnglishCourses;
+const allCourses = [...courses.filter((course) => course.language !== "english"), ...allEnglishCourses, ...allMathCourses];
 
 const copy = {
   es: {
