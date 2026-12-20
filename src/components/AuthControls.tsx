@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   getSessionUser,
   loginStudent,
@@ -46,7 +46,7 @@ export default function AuthControls({ lang }: Props) {
     if (next === "profile" && user) { setFullName(user.fullName); setPhotoUrl(user.photoUrl ?? ""); }
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setError("");
