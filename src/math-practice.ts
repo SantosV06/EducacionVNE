@@ -177,7 +177,7 @@ export const mathPractice: Record<string, MathExercise[]> = {
       ["Initial slope: k₁=f(0,1)=1.","Predict: y*=1+0.1(1)=1.1; final slope k₂=f(0.1,1.1)=1.2.","Average: y₁=1+(0.1/2)(1+1.2)=1.11."],"y(0.1) ≈ 1.11","y(0.1) ≈ 1.11"),
     ex("num-6","Integración numérica","Aproxima ∫₀² x² dx con la regla del trapecio compuesto usando n=2 subintervalos.","Approximate ∫₀² x² dx with the composite trapezoidal rule using n=2 subintervals.",
       ["h=(2−0)/2=1; puntos: x₀=0, x₁=1, x₂=2.","f(0)=0, f(1)=1, f(2)=4.","T=(h/2)[f₀+2f₁+f₂]=(1/2)(0+2+4)=3."],
-      ["h=(2−0)/2=1; points: x₀=0, x₁=1, x₂=2.","f(0)=0, f(1)=1, f(2)=4.","T=(h/2)[f₀+2f₁+f₂]=(1/2)(0+2+4)=3."],"Aproximación = 3 (valor exacto = 8/3)","Approximation = 3 (exact value = 8/3)")
+      ["h=(2−0)/2=1; points: x₀=0, x₁=1, x₂=2.","f(0)=0, f(1)=1, f(2)=4.","T=(h/2)[f₀+2f₁+f₂]=(1/2)(0+2+4)=3."],"Aproximación = 3 (valor exacto = 8/3)","Approximation = 3 (exact value = 8/3)"),
     ex("num-7","Gauss-Seidel","Aplica una iteración de Gauss-Seidel desde (0,0): 4x+y=9; x+3y=7.","Perform one Gauss-Seidel iteration from (0,0): 4x+y=9; x+3y=7.",
       ["Despeja: x=(9−y)/4 y luego y=(7−x)/3.","Primero calcula x₁=(9−0)/4=2.25.","Usa inmediatamente el nuevo valor: y₁=(7−2.25)/3=1.5833."],
       ["Rearrange: x=(9−y)/4, then y=(7−x)/3.","First calculate x₁=(9−0)/4=2.25.","Immediately use the new value: y₁=(7−2.25)/3=1.5833."],"x₁=2.25; y₁≈1.5833","x₁=2.25; y₁≈1.5833"),
