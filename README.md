@@ -76,7 +76,11 @@ Las lecciones incluyen explicaciones bilingües y preguntas de comprobación. La
 
 El programa avanzado desarrolla números complejos, cálculo multivariable, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y métodos numéricos avanzados.
 
-## Electricidad: cobertura curricular\n\nEl programa bilingüe de Electricidad incorpora **125 lecciones** en seis módulos: fundamentos de electricidad (20), circuitos de corriente continua DC (22), corriente alterna AC (30), instalaciones eléctricas (25), máquinas eléctricas (18) y seguridad eléctrica (10). Incluye conceptos, magnitudes y unidades, análisis de circuitos, teoremas de redes, potencia y factor de potencia, instalaciones residenciales, máquinas eléctricas y procedimientos de seguridad. Cada lección ofrece contenido en español e inglés, vocabulario técnico y una pregunta de comprobación. Los contenidos de diseño y protección deben contrastarse con el código eléctrico y la normativa vigente de cada jurisdicción; el curso no sustituye formación práctica supervisada ni habilitación profesional.\n\n## Límites actuales
+## Electricidad: cobertura curricular
+
+El programa bilingüe de Electricidad incorpora **125 lecciones** en seis módulos: fundamentos de electricidad (20), circuitos de corriente continua DC (22), corriente alterna AC (30), instalaciones eléctricas (25), máquinas eléctricas (18) y seguridad eléctrica (10). Incluye conceptos, magnitudes y unidades, análisis de circuitos, teoremas de redes, potencia y factor de potencia, instalaciones residenciales, máquinas eléctricas y procedimientos de seguridad. Cada lección ofrece contenido en español e inglés, vocabulario técnico y una pregunta de comprobación. Los contenidos de diseño y protección deben contrastarse con el código eléctrico y la normativa vigente de cada jurisdicción; el curso no sustituye formación práctica supervisada ni habilitación profesional.
+
+## Límites actuales
 
 El progreso se conserva localmente en el navegador del dispositivo. No hay cuentas, sincronización en la nube, pagos, certificados oficiales, reconocimiento de voz ni calificación automática de pronunciación.
 
