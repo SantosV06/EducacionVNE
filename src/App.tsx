@@ -44,7 +44,8 @@ function App() {
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [answer, setAnswer] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);\n  const [expandedExercises, setExpandedExercises] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const [expandedExercises, setExpandedExercises] = useState<string[]>([]);
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
@@ -86,7 +87,8 @@ function App() {
   }
 
   const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
-  const currentQuiz = activeLesson?.quiz;\n  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? [] : [];
+  const currentQuiz = activeLesson?.quiz;
+  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? [] : [];
   const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
 
   return (
