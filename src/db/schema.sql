@@ -35,3 +35,10 @@ CREATE TABLE IF NOT EXISTS education_password_resets (
 CREATE INDEX IF NOT EXISTS education_password_resets_user_idx ON education_password_resets(user_id);
 CREATE INDEX IF NOT EXISTS education_password_resets_expiry_idx ON education_password_resets(expires_at);
 CREATE INDEX IF NOT EXISTS education_users_created_at_idx ON education_users(created_at DESC);
+CREATE TABLE IF NOT EXISTS education_auth_rate_limits (
+  key_hash CHAR(64) PRIMARY KEY,
+  window_started_at TIMESTAMPTZ NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0)
+);
+CREATE INDEX IF NOT EXISTS education_auth_rate_limits_window_idx
+  ON education_auth_rate_limits(window_started_at);
