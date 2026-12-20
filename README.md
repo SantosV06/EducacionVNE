@@ -22,7 +22,7 @@ npm run build
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Interfaz en Español e Inglés.
-- 17 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español A1 y 12 programas de Matemáticas.
+- 18 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español A1 y 12 programas de Matemáticas.
 - Progreso demostrativo local en el navegador; no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
