@@ -26,16 +26,16 @@ Importar `SantosV06/EducacionVNE`, utilizar el preset Vite, comando `npm run bui
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Selector de interfaz Español / English.
-- Cursos iniciales English A1 y Español A1.\n- Matemáticas: 11 programas, 44 lecciones y 55 ejercicios guiados con soluciones paso a paso, en español e inglés.
+- Cursos iniciales English A1 y Español A1.\n- Matemáticas: 12 programas, 53 lecciones y 65 ejercicios guiados con soluciones paso a paso, en español e inglés.
 - Progreso demostrativo local en el navegador; todavía no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
 
 ## Matemáticas
 
-La ruta de Matemáticas incluye 11 programas y 44 lecciones: aritmética, preálgebra, álgebra, geometría, trigonometría, funciones y precálculo, cálculo diferencial e integral, estadística y probabilidad, álgebra lineal, ecuaciones diferenciales y métodos numéricos.
+La ruta de Matemáticas incluye 12 programas y 53 lecciones: aritmética, preálgebra, álgebra, geometría, trigonometría, funciones y precálculo, cálculo diferencial e integral, estadística y probabilidad, álgebra lineal, ecuaciones diferenciales y métodos numéricos.
 
-Cada programa incorpora una práctica guiada con ejercicios y procedimientos desplegables. En total hay 55 problemas resueltos y disponibles en español e inglés. El bloque de métodos numéricos incluye práctica de:
+Cada programa incorpora una práctica guiada con ejercicios y procedimientos desplegables. En total hay 65 problemas resueltos y disponibles en español e inglés. El bloque de métodos numéricos incluye práctica de:
 
 - Error absoluto, relativo y porcentual.
 - Bisección y Newton-Raphson.
@@ -46,3 +46,10 @@ Cada programa incorpora una práctica guiada con ejercicios y procedimientos des
 - Integración por trapecios y Simpson 1/3.
 
 El progreso se conserva localmente en el navegador del dispositivo. No hay cuentas, sincronización en la nube, pagos ni certificados en esta etapa.
+
+
+### Matemáticas avanzadas para ingeniería
+
+El programa universitario avanzado incorpora números complejos y forma polar, funciones de varias variables, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y Runge-Kutta de cuarto orden.
+
+Cada tema incluye explicación bilingüe, comprobación de aprendizaje y práctica resuelta. La evaluación acumulativa selecciona diez preguntas aleatorias del banco de Matemáticas, corrige cada respuesta y presenta una puntuación final. Los resultados son locales y no se sincronizan entre dispositivos.
