@@ -5,9 +5,11 @@ import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
 import { advancedMathCourses } from "./math-advanced";
 import { advancedMathPractice } from "./math-advanced-practice";
+import { englishCourses } from "./english-courses";
 
 const allMathCourses = [...mathCourses, ...advancedMathCourses];
-const allCourses = [...courses, ...allMathCourses];
+const allEnglishCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
+const allCourses = [...courses, ...englishCourses, ...allMathCourses];
 
 const copy = {
   es: {
@@ -67,7 +69,8 @@ function App() {
   }), [filter, query, lang]);
 
   function startCumulativeAssessment() {
-    const pool = allMathCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
+    const poolCourses = activeCourse?.language === "english" ? allEnglishCourses : allMathCourses;
+    const pool = poolCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
     const shuffled = [...pool];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -183,9 +186,9 @@ function App() {
                   })}
                 </div>
               </section>}
-              {activeCourse.language === "math" && <section className="assessment-box">
-                <div className="assessment-heading"><div><span className="course-kicker">{lang === "es" ? "REPASO GENERAL" : "CUMULATIVE REVIEW"}</span><h3>{lang === "es" ? "Evaluación acumulativa" : "Cumulative assessment"}</h3></div><span className="assessment-tag">{lang === "es" ? "10 preguntas" : "10 questions"}</span></div>
-                <p>{lang === "es" ? "Pon a prueba lo aprendido en los programas de Matemáticas. El sistema selecciona diez preguntas al azar y corrige cada respuesta." : "Test what you have learned across the Mathematics programs. The system randomly selects ten questions and grades each answer."}</p>
+              {(activeCourse.language === "math" || activeCourse.language === "english") && <section className="assessment-box">
+                <div className="assessment-heading"><div><span className="course-kicker">{lang === "es" ? "REPASO GENERAL" : "CUMULATIVE REVIEW"}</span><h3>{activeCourse.language === "english" ? (lang === "es" ? "Evaluación de inglés" : "English assessment") : (lang === "es" ? "Evaluación acumulativa" : "Cumulative assessment")}</h3></div><span className="assessment-tag">{lang === "es" ? "10 preguntas" : "10 questions"}</span></div>
+                <p>{activeCourse.language === "english" ? (lang === "es" ? "Comprueba tu dominio de gramática, vocabulario y comunicación. Se seleccionan diez preguntas aleatorias de los niveles disponibles y se corrige cada respuesta." : "Check your grammar, vocabulary and communication skills. Ten random questions are selected from the available levels and each answer is graded.") : (lang === "es" ? "Pon a prueba lo aprendido en los programas de Matemáticas. El sistema selecciona diez preguntas al azar y corrige cada respuesta." : "Test what you have learned across the Mathematics programs. The system randomly selects ten questions and grades each answer.")}</p>
                 {assessmentQuestions.length === 0 ? <button className="assessment-primary" onClick={startCumulativeAssessment}>{lang === "es" ? "Iniciar evaluación aleatoria" : "Start random assessment"}<ArrowRight size={15}/></button> : assessmentIndex < assessmentQuestions.length && currentAssessmentQuestion?.quiz ? <div className="assessment-question">
                   <div className="assessment-progress"><span>{lang === "es" ? "Pregunta" : "Question"} {assessmentIndex + 1} / {assessmentQuestions.length}</span><strong>{assessmentScore} {lang === "es" ? "correctas" : "correct"}</strong></div>
                   <div className="assessment-track"><span style={{width: ((assessmentIndex + 1) / assessmentQuestions.length * 100) + "%"}}/></div>
