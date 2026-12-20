@@ -110,6 +110,11 @@ function App() {
     setActiveLesson(course.lessons[0]);
     setAnswer(null);
     setChecked(false);
+    setAssessmentQuestions([]);
+    setAssessmentIndex(0);
+    setAssessmentResponses([]);
+    setAssessmentAnswer(null);
+    setAssessmentChecked(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
