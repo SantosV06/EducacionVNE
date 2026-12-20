@@ -93,7 +93,12 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
         INSERT INTO education_password_resets (user_id, token_hash, expires_at)
         VALUES (${String(rows[0].id)}, ${tokenHash(token)}, ${expiresAt.toISOString()})
       `;
-      await sendPasswordResetEmail(email, token);
+      try {
+        await sendPasswordResetEmail(email, token);
+      } catch {
+        // Keep the public response identical to avoid exposing account existence.
+        console.error("Password recovery email delivery failed.");
+      }
     }
     // Identical public result whether or not the account exists.
     return { success: true };
