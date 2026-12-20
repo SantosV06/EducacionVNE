@@ -122,7 +122,7 @@ function App() {
   }), [filter, query, lang]);
 
   function startCumulativeAssessment() {
-    const poolCourses = activeCourse?.language === "english" ? allEnglishCourses : allMathCourses;
+    const poolCourses = activeCourse?.language === "english" ? allEnglishCourses : activeCourse?.language === "electricity" ? [electricityCourse] : allMathCourses;
     const pool = poolCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
     const shuffled = [...pool];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
