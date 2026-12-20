@@ -11,6 +11,7 @@ import { mathSupplementCourses } from "./math-supplement";
 import { mathSupplementPractice } from "./math-supplement-practice";
 import { englishPractice } from "./english-practice";
 import { spanishCourses, spanishA1Lessons } from "./spanish-courses";
+import { electricityCourse } from "./electricity-course";
 
 const englishCoreCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
 const englishTransversalCourse = englishSupplementCourses.find((course) => course.level === "Transversal");
@@ -43,7 +44,7 @@ const expandedSpanishCourses = courses.filter((course) => course.language === "s
   ...course,
   lessons: spanishA1Lessons
 }));
-const allCourses = [...expandedSpanishCourses, ...spanishCourses, ...allEnglishCourses, ...allMathCourses];
+const allCourses = [...expandedSpanishCourses, ...spanishCourses, ...allEnglishCourses, ...allMathCourses, electricityCourse];
 
 const copy = {
   es: {
@@ -78,7 +79,7 @@ const copy = {
 
 function App() {
   const [lang, setLang] = useState<Language>("es");
-  const [filter, setFilter] = useState<"all" | "english" | "spanish" | "math">("all");
+  const [filter, setFilter] = useState<"all" | "english" | "spanish" | "math" | "electricity">("all");
   const [query, setQuery] = useState("");
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
@@ -306,7 +307,7 @@ function App() {
           </section>
           <section className="value-strip"><div><span className="value-icon"><BookOpen size={19}/></span><strong>{t.free}</strong></div><div><span className="value-icon"><Target size={19}/></span><strong>{t.self}</strong></div><div><span className="value-icon"><Globe2 size={19}/></span><strong>{t.open}</strong></div></section>
           <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>{allCourses.length}</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
-            <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button><button className={filter === "math" ? "active" : ""} onClick={() => setFilter("math")}>{t.mathematics}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
+            <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button><button className={filter === "math" ? "active" : ""} onClick={() => setFilter("math")}>{t.mathematics}</button><button className={filter === "electricity" ? "active" : ""} onClick={() => setFilter("electricity")}>{t.electricity}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
             <div className="course-grid">{visibleCourses.map((course, index) => <article className={index % 2 ? "course-card course-card-warm" : "course-card"} key={course.id}><div className="course-visual"><div className="course-visual-top"><span>{course.language === "english" ? "ENGLISH" : course.language === "spanish" ? "ESPAÑOL" : "MATEMÁTICAS"}</span><span>{course.level}</span></div><div className={course.language === "english" ? "language-art english-art" : course.language === "spanish" ? "language-art spanish-art" : "language-art math-art"}>{course.language === "english" ? <><span className="big-letter">A</span><span className="small-word">hello</span><span className="art-star">✳</span></> : course.language === "spanish" ? <><span className="big-letter">Ñ</span><span className="small-word">¡hola!</span><span className="art-star">✳</span></> : <><span className="big-letter">∑</span><span className="small-word">x² + y²</span><span className="art-star">π</span></>}</div><div className="visual-caption">{course.language === "english" ? "LANGUAGE · COMMUNICATION" : course.language === "spanish" ? "IDIOMA · COMUNICACIÓN" : "CIENCIA · RAZONAMIENTO"}</div></div><div className="course-card-body"><div className="course-meta"><span>{t.level} {course.level}</span><span><BookOpen size={14}/>{course.lessons.length} {t.lessons}</span></div><h3>{course.title[lang]}</h3><p>{course.description[lang]}</p><button className="course-link" onClick={() => openCourse(course)}>{t.view}<ArrowRight size={16}/></button></div></article>)}</div>
             {visibleCourses.length === 0 && <div className="empty-state">{t.empty}</div>}
           </section>
