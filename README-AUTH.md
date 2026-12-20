@@ -10,7 +10,8 @@
 1. Crear o seleccionar la base de datos de EducaciónVNE.
 2. Abrir el SQL Editor de Neon.
 3. Ejecutar íntegramente src/db/schema.sql.
-4. Configurar DATABASE_URL en desarrollo y producción.
+4. Copiar .env.example a .env y completar DATABASE_URL, APP_URL y los datos de Brevo.
+5. Configurar las mismas variables en el entorno de producción de Vercel.
 
 ## Seguridad
 - Contraseñas con Argon2id.
