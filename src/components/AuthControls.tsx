@@ -146,6 +146,7 @@ export default function AuthControls({ lang }: Props) {
               {mode !== "profile" && <label>{es ? "Correo electrónico" : "Email"}
                 <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" maxLength={254} required />
               </label>}
+              {mode === "profile" && <label>{es ? "Correo electrónico" : "Email"}<input value={user?.email ?? ""} disabled /></label>}
               {mode === "profile" && <label>{es ? "URL de foto (opcional)" : "Photo URL (optional)"}<input type="url" value={photoUrl} onChange={(event) => setPhotoUrl(event.target.value)} placeholder="https://…" /></label>}
               {mode === "login" || mode === "register" ? (
                 <label>{es ? "Contraseña" : "Password"}
