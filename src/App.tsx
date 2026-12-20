@@ -134,6 +134,10 @@ function App() {
     setAssessmentResponses([]);
     setAssessmentAnswer(null);
     setAssessmentChecked(false);
+    setSelectedListeningIndex(0);
+    setTranscriptVisible(false);
+    setVisibleSpeakingModels([]);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -145,6 +149,7 @@ function App() {
   }
 
   function closeCourse() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setActiveCourse(null);
     setActiveLesson(null);
     setAnswer(null);
@@ -197,7 +202,7 @@ function App() {
               {levelPractice && activeListening && <section className="english-practice-box">
                 <div className="english-practice-heading"><div><span className="course-kicker">{lang === "es" ? "HABILIDADES DE COMUNICACIÓN" : "COMMUNICATION SKILLS"}</span><h3><Headphones size={20}/>{lang === "es" ? "Listening · Comprensión auditiva" : "Listening · Understand spoken English"}</h3></div><span className="english-level-pill">{activeCourse.level}</span></div>
                 <p className="english-practice-intro">{lang === "es" ? "Escucha cada diálogo, intenta responder sin leer y después consulta la transcripción. El audio se genera con la voz inglesa disponible en tu navegador." : "Listen to each dialogue, try to answer without reading, and then check the transcript. Audio is generated with the English voice available in your browser."}</p>
-                <div className="listening-selector">{levelPractice.listening.map((exercise, index) => <button key={exercise.id} className={selectedListeningIndex === index ? "active" : ""} onClick={() => {setSelectedListeningIndex(index);setTranscriptVisible(false);}}><span>{String(index + 1).padStart(2, "0")}</span>{exercise.title}</button>)}</div>
+                <div className="listening-selector">{levelPractice.listening.map((exercise, index) => <button key={exercise.id} className={selectedListeningIndex === index ? "active" : ""} onClick={() => {setSelectedListeningIndex(index);setTranscriptVisible(false);}}><span>{String(index + 1).padStart(2, "0")}</span>{lang === "es" ? exercise.titleEs : exercise.title}</button>)}</div>
                 <div className="listening-card">
                   <div className="listening-context"><span>{lang === "es" ? "SITUACIÓN" : "SITUATION"}</span><h4>{lang === "es" ? activeListening.titleEs : activeListening.title}</h4><p>{lang === "es" ? activeListening.contextEs : activeListening.context}</p></div>
                   <div className="audio-controls">
