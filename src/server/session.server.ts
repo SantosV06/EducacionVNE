@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { deleteCookie, getCookie, setCookie } from "@tanstack/react-start/server";
 import { getDatabase } from "../db/index.server";
 
-const SESSION_COOKIE = "__Host-vne-education-session";
+const SESSION_COOKIE = process.env.NODE_ENV === "production" ? "__Host-vne-education-session" : "vne-education-session";
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 30;
 
 export type AuthenticatedUser = {
