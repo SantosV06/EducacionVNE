@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS education_password_resets (
 );
 CREATE INDEX IF NOT EXISTS education_password_resets_user_idx ON education_password_resets(user_id);
 CREATE INDEX IF NOT EXISTS education_password_resets_expiry_idx ON education_password_resets(expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS education_users_email_lower_unique ON education_users(LOWER(email));
 CREATE INDEX IF NOT EXISTS education_users_created_at_idx ON education_users(created_at DESC);
 CREATE TABLE IF NOT EXISTS education_auth_rate_limits (
   key_hash CHAR(64) PRIMARY KEY,
