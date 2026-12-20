@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, Languages, Menu, Search, Sparkles, Target } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
+import { mathPractice } from "./math-practice";
 
 const allCourses = [...courses, ...mathCourses];
 
@@ -18,7 +19,7 @@ const copy = {
     step3: "Ponlo en práctica", step3Text: "Comprueba lo aprendido con actividades y preguntas de repaso.",
     departments: "MÁS ÁREAS EN CAMINO", departmentsTitle: "El aprendizaje no se detiene en los idiomas", departmentsText: "Estamos preparando nuevos espacios de formación para ampliar las oportunidades de aprendizaje.",
     math: "Matemáticas", electricity: "Electricidad", electronics: "Electrónica", footer: "Una iniciativa educativa de Fundación Venezuela Nueva Esperanza.", public: "Contenido abierto", noCert: "Sin certificados en esta etapa",
-    back: "Volver a cursos", contents: "Contenido del programa", lesson: "Lección", vocabulary: "Vocabulario clave", practice: "Comprueba lo aprendido", check: "Comprobar respuesta", correct: "¡Muy bien! Respuesta correcta.", incorrect: "Todavía no. Revisa la explicación e inténtalo de nuevo.", explanation: "Explicación", next: "Siguiente lección", previous: "Lección anterior", complete: "Marcar como completada", completed: "Lección completada", progress: "Progreso de este dispositivo", search: "Buscar cursos o temas", empty: "No encontramos cursos con esa búsqueda.", menu: "Abrir menú", close: "Cerrar"
+    back: "Volver a cursos", contents: "Contenido del programa", lesson: "Lección", vocabulary: "Vocabulario clave", practice: "Comprueba lo aprendido", exerciseBank: "Práctica guiada", showSolution: "Ver solución paso a paso", hideSolution: "Ocultar solución", workedSteps: "Procedimiento", finalAnswer: "Resultado", check: "Comprobar respuesta", correct: "¡Muy bien! Respuesta correcta.", incorrect: "Todavía no. Revisa la explicación e inténtalo de nuevo.", explanation: "Explicación", next: "Siguiente lección", previous: "Lección anterior", complete: "Marcar como completada", completed: "Lección completada", progress: "Progreso de este dispositivo", search: "Buscar cursos o temas", empty: "No encontramos cursos con esa búsqueda.", menu: "Abrir menú", close: "Cerrar"
   },
   en: {
     navCourses: "Courses", navMethod: "How it works", navAbout: "Our initiative", start: "Explore courses",
@@ -32,7 +33,7 @@ const copy = {
     step3: "Put it into practice", step3Text: "Check what you have learned with activities and review questions.",
     departments: "MORE AREAS AHEAD", departmentsTitle: "Learning goes beyond languages", departmentsText: "We are preparing new learning spaces to expand educational opportunities.",
     math: "Mathematics", electricity: "Electricity", electronics: "Electronics", footer: "An educational initiative by Fundación Venezuela Nueva Esperanza.", public: "Open content", noCert: "No certificates at this stage",
-    back: "Back to courses", contents: "Program contents", lesson: "Lesson", vocabulary: "Key vocabulary", practice: "Check what you learned", check: "Check answer", correct: "Great! Correct answer.", incorrect: "Not quite. Review the explanation and try again.", explanation: "Explanation", next: "Next lesson", previous: "Previous lesson", complete: "Mark as completed", completed: "Lesson completed", progress: "Progress on this device", search: "Search courses or topics", empty: "No courses match your search.", menu: "Open menu", close: "Close"
+    back: "Back to courses", contents: "Program contents", lesson: "Lesson", vocabulary: "Key vocabulary", practice: "Check what you learned", exerciseBank: "Guided practice", showSolution: "Show step-by-step solution", hideSolution: "Hide solution", workedSteps: "Worked steps", finalAnswer: "Answer", check: "Check answer", correct: "Great! Correct answer.", incorrect: "Not quite. Review the explanation and try again.", explanation: "Explanation", next: "Next lesson", previous: "Previous lesson", complete: "Mark as completed", completed: "Lesson completed", progress: "Progress on this device", search: "Search courses or topics", empty: "No courses match your search.", menu: "Open menu", close: "Close"
   }
 };
 
@@ -43,7 +44,7 @@ function App() {
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [answer, setAnswer] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState(false);\n  const [expandedExercises, setExpandedExercises] = useState<string[]>([]);
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
@@ -85,7 +86,7 @@ function App() {
   }
 
   const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
-  const currentQuiz = activeLesson?.quiz;
+  const currentQuiz = activeLesson?.quiz;\n  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? [] : [];
   const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
 
   return (
@@ -125,6 +126,21 @@ function App() {
               <div className="lesson-prose">{activeLesson.content[lang].map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
               {activeLesson.vocabulary && <section className="vocabulary-box"><h3><Languages size={18}/>{t.vocabulary}</h3><div className="vocabulary-grid">{activeLesson.vocabulary.map((item) => <div key={item.term}><strong>{item.term}</strong><span>{item.meaning}</span></div>)}</div></section>}
               {currentQuiz && <section className="quiz-box"><div className="quiz-heading"><Target size={19}/><h3>{t.practice}</h3></div><p>{currentQuiz.question[lang]}</p><div className="quiz-options">{currentQuiz.options[lang].map((option, index) => <button key={option} className={answer === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setAnswer(index);setChecked(false);}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={answer === null} onClick={() => setChecked(true)}>{t.check}<ArrowRight size={15}/></button>{checked && <div className={answer === currentQuiz.answer ? "quiz-feedback good" : "quiz-feedback retry"}>{answer === currentQuiz.answer ? <Check size={17}/> : <Target size={17}/>}<div><strong>{answer === currentQuiz.answer ? t.correct : t.incorrect}</strong><p>{t.explanation}: {currentQuiz.explanation[lang]}</p></div></div>}</section>}
+              {lessonExercises.length > 0 && <section className="math-practice-box">
+                <div className="math-practice-heading"><div><span className="course-kicker">{lang === "es" ? "APLICA LO APRENDIDO" : "APPLY WHAT YOU LEARNED"}</span><h3>{t.exerciseBank}</h3></div><span className="math-practice-count">{lessonExercises.length} {lang === "es" ? "ejercicios" : "exercises"}</span></div>
+                <p className="math-practice-intro">{lang === "es" ? "Intenta resolver cada problema antes de consultar el procedimiento. Puedes abrir y cerrar cada solución." : "Try to solve each problem before checking the method. You can reveal or hide each solution."}</p>
+                <div className="math-exercise-list">
+                  {lessonExercises.map((exercise, index) => {
+                    const isExpanded = expandedExercises.includes(exercise.id);
+                    return <article className="math-exercise" key={exercise.id}>
+                      <div className="math-exercise-top"><span>{String(index + 1).padStart(2, "0")}</span><small>{exercise.topic}</small></div>
+                      <h4>{exercise.prompt[lang]}</h4>
+                      <button className="solution-toggle" aria-expanded={isExpanded} onClick={() => setExpandedExercises((current) => isExpanded ? current.filter((id) => id !== exercise.id) : [...current, exercise.id])}>{isExpanded ? t.hideSolution : t.showSolution}<ArrowRight size={15}/></button>
+                      {isExpanded && <div className="solution-content"><strong>{t.workedSteps}</strong><ol>{exercise.steps[lang].map((step, stepIndex) => <li key={stepIndex}>{step}</li>)}</ol><div className="solution-answer"><span>{t.finalAnswer}</span><strong>{exercise.answer[lang]}</strong></div></div>}
+                    </article>;
+                  })}
+                </div>
+              </section>}
               <div className="lesson-actions"><button className="complete-button" onClick={() => markComplete(activeLesson.id)}><Check size={16}/>{done.includes(activeLesson.id) ? t.completed : t.complete}</button><div className="lesson-paging"><button disabled={lessonIndex <= 0} onClick={() => openLesson(activeCourse.lessons[lessonIndex - 1])}><ArrowLeft size={15}/>{t.previous}</button><button disabled={lessonIndex >= activeCourse.lessons.length - 1} onClick={() => openLesson(activeCourse.lessons[lessonIndex + 1])}>{t.next}<ArrowRight size={15}/></button></div></div>
             </article>
           </div>
