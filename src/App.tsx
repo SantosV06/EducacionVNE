@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Clock3, Globe2, GraduationCap, Headphones, Languages, Menu, Play, Search, Sparkles, Target, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, Languages, Menu, Search, Sparkles, Target } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 
 const copy = {
