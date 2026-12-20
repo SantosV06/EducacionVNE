@@ -4,7 +4,7 @@ Plataforma educativa gratuita de Fundación Venezuela Nueva Esperanza.
 
 ## Estado
 
-Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1–B1 y una unidad especial de variedades del español, además de Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad se incorpora con un programa bilingüe de 125 lecciones; Electrónica permanece como siguiente etapa.
+Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1–B1 y una unidad especial de variedades del español, además de Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés, Matemáticas, Electricidad y Electrónica incorporan lecciones bilingües y preguntas de comprobación. Electricidad cuenta con 125 lecciones y Electrónica con 94.
 
 ## Desarrollo
 
