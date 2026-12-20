@@ -1,9 +1,11 @@
 import { randomBytes, createHash } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestIP } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { getDatabase } from "../db/index.server";
 import { createSession, getCurrentSession, requireUser, revokeCurrentSession } from "./session.server";
+import { enforceAuthRateLimit } from "./rate-limit.server";
 
 const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -48,6 +50,8 @@ export const registerStudent = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sql = getDatabase();
     const email = data.email.toLowerCase();
+    const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+    await enforceAuthRateLimit("register:" + ip, 5, 3600);
     const existing = await sql`SELECT id FROM education_users WHERE email = ${email} LIMIT 1`;
     if (existing.length) throw new Error("EMAIL_ALREADY_REGISTERED");
     const passwordHash = await hash(data.password);
@@ -65,6 +69,8 @@ export const loginStudent = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sql = getDatabase();
     const email = data.email.toLowerCase();
+    const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+    await enforceAuthRateLimit("login:" + ip + ":" + email, 8, 900);
     const rows = await sql`SELECT id, password_hash FROM education_users WHERE email = ${email} LIMIT 1`;
     if (!rows[0] || !(await verify(String(rows[0].password_hash), data.password))) {
       throw new Error("INVALID_CREDENTIALS");
@@ -85,6 +91,8 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sql = getDatabase();
     const email = data.email.toLowerCase();
+    const ip = getRequestIP({ xForwardedFor: true }) ?? "unknown";
+    await enforceAuthRateLimit("reset:" + ip + ":" + email, 3, 3600);
     const rows = await sql`SELECT id FROM education_users WHERE email = ${email} LIMIT 1`;
     if (rows[0]) {
       const token = randomBytes(32).toString("base64url");
