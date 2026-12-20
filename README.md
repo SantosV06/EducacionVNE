@@ -29,3 +29,8 @@ Importar `SantosV06/EducacionVNE`, utilizar el preset Vite, comando `npm run bui
 - Cursos iniciales English A1 y Español A1.
 - Progreso demostrativo local en el navegador; todavía no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
+
+
+## Matemáticas
+
+El catálogo incorpora programas bilingües desde aritmética hasta cálculo universitario, estadística, álgebra lineal, ecuaciones diferenciales y métodos numéricos. Cada lección incluye explicación y pregunta de repaso. El progreso se conserva localmente en el dispositivo del estudiante.
