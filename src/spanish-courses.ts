@@ -40,6 +40,8 @@ const a1: Topic[] = [
   {id:"es-a1-questions",title:"Preguntas básicas",explanation:"Las preguntas directas llevan signos de apertura y cierre. Qué, quién, cuándo, dónde, adónde, cómo, cuánto y por qué llevan tilde cuando son interrogativos. La entonación y el orden ayudan a formular preguntas naturales.",example:"¿Dónde vives, qué estudias y por qué aprendes español?",translation:"Where do you live, what do you study and why are you learning Spanish?",vocabulary:[["qué","what"],["dónde","where"],["por qué","why"]]}
 ];
 
+export const spanishA1Lessons: Lesson[] = a1.map(makeLesson);
+
 const a2: Topic[] = [
   {id:"es-a2-preterite",title:"Pretérito perfecto simple",explanation:"El pretérito perfecto simple presenta acciones pasadas terminadas y delimitadas. Es frecuente con ayer, el año pasado o en 2020. Los verbos regulares usan terminaciones propias de -ar y de -er/-ir; hay numerosos irregulares.",example:"Ayer visité el museo y después comí con mis amigos.",translation:"Yesterday I visited the museum and then ate with my friends.",vocabulary:[["ayer","yesterday"],["la semana pasada","last week"],["terminó","he/she finished"]]},
   {id:"es-a2-imperfect",title:"Pretérito imperfecto",explanation:"El imperfecto presenta hábitos, descripciones, circunstancias y acciones en desarrollo en el pasado, sin enfocarse en su límite. Las terminaciones regulares son -aba para -ar y -ía para -er/-ir; ser, ir y ver son irregulares.",example:"Cuando era niño, jugaba en el parque todos los días.",translation:"When I was a child, I used to play in the park every day.",vocabulary:[["antes","before"],["solía","used to"],["mientras","while"]]},
