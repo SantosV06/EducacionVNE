@@ -4,7 +4,7 @@ Plataforma educativa gratuita de Fundación Venezuela Nueva Esperanza.
 
 ## Estado
 
-Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1–B1 y una unidad especial de variedades del español, además de Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad y Electrónica permanecen como siguientes etapas.
+Catálogo público bilingüe ES/EN con programas de Inglés A1–B2, Español A1–B1 y una unidad especial de variedades del español, además de Matemáticas desde fundamentos hasta nivel universitario. Las rutas de Inglés y Matemáticas incorporan lecciones, ejemplos y evaluaciones de comprobación. Electricidad se incorpora con un programa bilingüe de 125 lecciones; Electrónica permanece como siguiente etapa.
 
 ## Desarrollo
 
@@ -22,7 +22,7 @@ npm run build
 
 - Acceso público sin registro para consultar lecciones y practicar.
 - Interfaz en Español e Inglés.
-- 21 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español (A1, A2, B1 y variedades del español) y 12 programas de Matemáticas.
+- 22 programas publicados: Inglés (A1, A2, B1, B2 y módulos transversales), Español (A1, A2, B1 y variedades del español), 12 programas de Matemáticas y Electricidad (125 lecciones).
 - Progreso demostrativo local en el navegador; no equivale a progreso sincronizado en una cuenta.
 - Sin certificados ni pagos.
 
@@ -76,7 +76,7 @@ Las lecciones incluyen explicaciones bilingües y preguntas de comprobación. La
 
 El programa avanzado desarrolla números complejos, cálculo multivariable, derivadas parciales, gradiente, integrales dobles, transformada de Laplace, EDO lineales de segundo orden, valores y vectores propios, series de Fourier y métodos numéricos avanzados.
 
-## Límites actuales
+## Electricidad: cobertura curricular\n\nEl programa bilingüe de Electricidad incorpora **125 lecciones** en seis módulos: fundamentos de electricidad (20), circuitos de corriente continua DC (22), corriente alterna AC (30), instalaciones eléctricas (25), máquinas eléctricas (18) y seguridad eléctrica (10). Incluye conceptos, magnitudes y unidades, análisis de circuitos, teoremas de redes, potencia y factor de potencia, instalaciones residenciales, máquinas eléctricas y procedimientos de seguridad. Cada lección ofrece contenido en español e inglés, vocabulario técnico y una pregunta de comprobación. Los contenidos de diseño y protección deben contrastarse con el código eléctrico y la normativa vigente de cada jurisdicción; el curso no sustituye formación práctica supervisada ni habilitación profesional.\n\n## Límites actuales
 
 El progreso se conserva localmente en el navegador del dispositivo. No hay cuentas, sincronización en la nube, pagos, certificados oficiales, reconocimiento de voz ni calificación automática de pronunciación.
 
