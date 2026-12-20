@@ -193,5 +193,17 @@ export const mathPractice: Record<string, MathExercise[]> = {
     ex("num-11","Simpson 1/3","Aproxima ∫₀² x² dx con Simpson 1/3 usando n=2.","Approximate ∫₀² x² dx with Simpson's 1/3 rule using n=2.",
       ["h=(2−0)/2=1; f₀=0, f₁=1, f₂=4.","S=(h/3)[f₀+4f₁+f₂].","S=(1/3)(0+4+4)=8/3. Para esta función cuadrática, el resultado es exacto."],
       ["h=(2−0)/2=1; f₀=0, f₁=1, f₂=4.","S=(h/3)[f₀+4f₁+f₂].","S=(1/3)(0+4+4)=8/3. For this quadratic function, the result is exact."],"8/3 ≈ 2.6667","8/3 ≈ 2.6667"),
+    ex("num-12","Bisección","Aplica una iteración de bisección a f(x)=x²−2 en [1,2].","Perform one bisection iteration for f(x)=x²−2 on [1,2].",
+      ["Evalúa extremos: f(1)=−1 y f(2)=2; hay cambio de signo.","Punto medio: c=(1+2)/2=1.5.","f(1.5)=0.25>0. La nueva raíz queda acotada en [1,1.5]."],
+      ["Evaluate endpoints: f(1)=−1 and f(2)=2; there is a sign change.","Midpoint: c=(1+2)/2=1.5.","f(1.5)=0.25>0. The root is now bracketed in [1,1.5]."],"Nuevo intervalo: [1, 1.5]","New interval: [1, 1.5]"),
+    ex("num-13","Regresión cuadrática","Ajusta una parábola a los puntos (1,1), (2,4), (3,9).","Fit a quadratic polynomial to points (1,1), (2,4), (3,9).",
+      ["Propón y=ax²+bx+c.","Los tres puntos satisfacen y=x²: (1,1), (2,4), (3,9).","Por tanto a=1, b=0 y c=0."],
+      ["Assume y=ax²+bx+c.","All three points satisfy y=x²: (1,1), (2,4), (3,9).","Therefore a=1, b=0 and c=0."],"y=x²","y=x²"),
+    ex("num-14","Regresión exponencial","Ajusta un modelo y=a·bˣ a los puntos (0,2), (1,4), (2,8).","Fit an exponential model y=a·bˣ to points (0,2), (1,4), (2,8).",
+      ["Con x=0: 2=a·b⁰, por tanto a=2.","Con x=1: 4=2b, así que b=2.","Modelo: y=2·2ˣ. Verifica x=2: y=8."],
+      ["At x=0: 2=a·b⁰, so a=2.","At x=1: 4=2b, so b=2.","Model: y=2·2ˣ. Check x=2: y=8."],"y=2·2ˣ","y=2·2ˣ"),
+    ex("num-15","Extrapolación lineal","Con los puntos (1,2) y (3,6), estima el valor en x=4 mediante extrapolación lineal.","Given points (1,2) and (3,6), estimate the value at x=4 using linear extrapolation.",
+      ["Calcula la pendiente: m=(6−2)/(3−1)=2.","La recta es y−2=2(x−1), es decir, y=2x.","Evalúa fuera del intervalo observado: y(4)=8. Es extrapolación y supone que la tendencia continúa."],
+      ["Calculate the slope: m=(6−2)/(3−1)=2.","The line is y−2=2(x−1), or y=2x.","Evaluate outside the observed interval: y(4)=8. This is extrapolation and assumes the trend continues."],"y(4)=8","y(4)=8"),
   ]
 };
