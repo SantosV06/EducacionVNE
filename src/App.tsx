@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, Languages, Menu, Search, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, GraduationCap, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
 import { advancedMathCourses } from "./math-advanced";
 import { advancedMathPractice } from "./math-advanced-practice";
 import { englishCourses } from "./english-courses";
+import { englishPractice } from "./english-practice";
 
 const allMathCourses = [...mathCourses, ...advancedMathCourses];
 const allEnglishCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
@@ -56,11 +57,29 @@ function App() {
   const [assessmentResponses, setAssessmentResponses] = useState<number[]>([]);
   const [assessmentAnswer, setAssessmentAnswer] = useState<number | null>(null);
   const [assessmentChecked, setAssessmentChecked] = useState(false);
+  const [selectedListeningIndex, setSelectedListeningIndex] = useState(0);
+  const [listeningAnswers, setListeningAnswers] = useState<Record<string, number>>({});
+  const [listeningChecked, setListeningChecked] = useState<string[]>([]);
+  const [transcriptVisible, setTranscriptVisible] = useState(false);
+  const [visibleSpeakingModels, setVisibleSpeakingModels] = useState<string[]>([]);
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const t = copy[lang];
+
+  function speakEnglish(text: string, rate = 0.95) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find((item) => item.lang.toLowerCase() === "en-us")
+      ?? voices.find((item) => item.lang.toLowerCase().startsWith("en-"));
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  }
 
   const visibleCourses = useMemo(() => allCourses.filter((course) => {
     const matchesFilter = filter === "all" || course.language === filter;
@@ -137,7 +156,7 @@ function App() {
   const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? advancedMathPractice[activeCourse.id] ?? [] : [];
   const currentAssessmentQuestion = assessmentQuestions[assessmentIndex];
   const assessmentScore = assessmentResponses.reduce((score, response, index) => score + (response === assessmentQuestions[index]?.quiz?.answer ? 1 : 0), 0);
-  const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
+  const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;\n  const levelPractice = activeCourse?.language === "english" ? englishPractice[activeCourse.level] : undefined;\n  const activeListening = levelPractice?.listening[selectedListeningIndex] ?? levelPractice?.listening[0];
 
   return (
     <div className="app-shell">
@@ -175,6 +194,37 @@ function App() {
               <h1>{activeLesson.title[lang]}</h1>
               <div className="lesson-prose">{activeLesson.content[lang].map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
               {activeLesson.vocabulary && <section className="vocabulary-box"><h3><Languages size={18}/>{t.vocabulary}</h3><div className="vocabulary-grid">{activeLesson.vocabulary.map((item) => <div key={item.term}><strong>{item.term}</strong><span>{item.meaning}</span></div>)}</div></section>}
+              {levelPractice && activeListening && <section className="english-practice-box">
+                <div className="english-practice-heading"><div><span className="course-kicker">{lang === "es" ? "HABILIDADES DE COMUNICACIÓN" : "COMMUNICATION SKILLS"}</span><h3><Headphones size={20}/>{lang === "es" ? "Listening · Comprensión auditiva" : "Listening · Understand spoken English"}</h3></div><span className="english-level-pill">{activeCourse.level}</span></div>
+                <p className="english-practice-intro">{lang === "es" ? "Escucha cada diálogo, intenta responder sin leer y después consulta la transcripción. El audio se genera con la voz inglesa disponible en tu navegador." : "Listen to each dialogue, try to answer without reading, and then check the transcript. Audio is generated with the English voice available in your browser."}</p>
+                <div className="listening-selector">{levelPractice.listening.map((exercise, index) => <button key={exercise.id} className={selectedListeningIndex === index ? "active" : ""} onClick={() => {setSelectedListeningIndex(index);setTranscriptVisible(false);}}><span>{String(index + 1).padStart(2, "0")}</span>{exercise.title}</button>)}</div>
+                <div className="listening-card">
+                  <div className="listening-context"><span>{lang === "es" ? "SITUACIÓN" : "SITUATION"}</span><h4>{activeListening.title}</h4><p>{activeListening.context}</p></div>
+                  <div className="audio-controls">
+                    <button onClick={() => speakEnglish(activeListening.transcript, 0.95)}><Volume2 size={16}/>{lang === "es" ? "Escuchar" : "Listen"}</button>
+                    <button className="secondary-audio" onClick={() => speakEnglish(activeListening.transcript, 0.76)}><RotateCcw size={15}/>{lang === "es" ? "Más despacio" : "Slower"}</button>
+                    <button className="stop-audio" onClick={() => {if ("speechSynthesis" in window) window.speechSynthesis.cancel();}}>{lang === "es" ? "Detener" : "Stop"}</button>
+                  </div>
+                  <div className="transcript-toggle-row"><button onClick={() => setTranscriptVisible((visible) => !visible)}>{transcriptVisible ? <EyeOff size={15}/> : <Eye size={15}/>} {transcriptVisible ? (lang === "es" ? "Ocultar transcripción" : "Hide transcript") : (lang === "es" ? "Mostrar transcripción y vocabulario" : "Show transcript and vocabulary")}</button></div>
+                  {transcriptVisible && <div className="listening-transcript"><p>{activeListening.transcript}</p>{lang === "es" && <p className="transcript-translation">{activeListening.translation}</p>}<div className="listening-vocabulary">{activeListening.vocabulary.map((item) => <span key={item.term}><strong>{item.term}</strong><small>{item.meaning}</small></span>)}</div></div>}
+                  <div className="listening-question"><span>{lang === "es" ? "COMPRUEBA TU COMPRENSIÓN" : "CHECK YOUR UNDERSTANDING"}</span><h4>{activeListening.question}</h4><div className="quiz-options">{activeListening.options.map((option, index) => <button key={option} className={listeningAnswers[activeListening.id] === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setListeningAnswers((current) => ({...current,[activeListening.id]:index}));setListeningChecked((current) => current.filter((id) => id !== activeListening.id));}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={listeningAnswers[activeListening.id] === undefined} onClick={() => setListeningChecked((current) => current.includes(activeListening.id) ? current : [...current, activeListening.id])}>{lang === "es" ? "Comprobar" : "Check answer"}<ArrowRight size={15}/></button>{listeningChecked.includes(activeListening.id) && <div className={listeningAnswers[activeListening.id] === activeListening.answer ? "quiz-feedback good" : "quiz-feedback retry"}><CheckCircle2 size={16}/><div><strong>{listeningAnswers[activeListening.id] === activeListening.answer ? (lang === "es" ? "Respuesta correcta" : "Correct answer") : (lang === "es" ? "Inténtalo de nuevo" : "Try again")}</strong><p>{activeListening.explanation}</p></div></div>}</div>
+                </div>
+                <div className="speaking-heading"><div><span className="course-kicker">{lang === "es" ? "PRODUCCIÓN ORAL" : "SPOKEN PRODUCTION"}</span><h3><MessageCircle size={20}/>{lang === "es" ? "Speaking · Practica hablar" : "Speaking · Build confidence"}</h3></div></div>
+                <p className="english-practice-intro">{lang === "es" ? "Responde en voz alta. Escucha la consigna, organiza tus ideas y compara tu respuesta con el ejemplo cuando termines. La plataforma no graba ni califica tu voz." : "Answer out loud. Listen to the prompt, organize your ideas, and compare your response with the sample when you finish. The platform does not record or grade your voice."}</p>
+                <div className="speaking-card-list">{levelPractice.speaking.map((exercise, index) => {
+                  const modelVisible = visibleSpeakingModels.includes(exercise.id);
+                  return <article className="speaking-card" key={exercise.id}>
+                    <div className="speaking-card-top"><span>{lang === "es" ? "RETO ORAL" : "SPEAKING TASK"} {String(index + 1).padStart(2, "0")}</span><AudioLines size={18}/></div>
+                    <h4>{exercise.title}</h4><p className="speaking-goal">{exercise.goal}</p>
+                    <div className="speaking-prompt"><span>{lang === "es" ? "TU CONSIGNA" : "YOUR PROMPT"}</span><p>{lang === "es" ? exercise.promptEs : exercise.prompt}</p><button onClick={() => speakEnglish(exercise.prompt, 0.9)}><Volume2 size={15}/>{lang === "es" ? "Escuchar consigna" : "Listen to prompt"}</button></div>
+                    <div className="useful-phrases"><strong>{lang === "es" ? "Expresiones útiles" : "Useful phrases"}</strong><div>{exercise.usefulPhrases.map((phrase) => <span key={phrase}>{phrase}</span>)}</div></div>
+                    <div className="pronunciation-tip"><Lightbulb size={16}/><p><strong>{lang === "es" ? "Pronunciación" : "Pronunciation"}:</strong> {exercise.pronunciationTip}</p></div>
+                    <div className="speaking-actions"><button onClick={() => setVisibleSpeakingModels((current) => modelVisible ? current.filter((id) => id !== exercise.id) : [...current, exercise.id])}>{modelVisible ? <EyeOff size={15}/> : <Eye size={15}/>} {modelVisible ? (lang === "es" ? "Ocultar ejemplo" : "Hide sample") : (lang === "es" ? "Ver ejemplo de respuesta" : "View sample answer")}</button><button className="sample-audio" onClick={() => speakEnglish(exercise.modelAnswer, 0.9)}><Volume2 size={15}/>{lang === "es" ? "Escuchar ejemplo" : "Hear sample"}</button></div>
+                    {modelVisible && <div className="speaking-model"><span>{lang === "es" ? "RESPUESTA MODELO" : "SAMPLE ANSWER"}</span><p>{exercise.modelAnswer}</p>{lang === "es" && <p className="transcript-translation">{exercise.modelEs}</p>}</div>}
+                  </article>;
+                })}</div>
+                <p className="speech-support-note">{lang === "es" ? "Nota: la reproducción depende de la compatibilidad y las voces instaladas en el navegador o dispositivo. No se necesita crear una cuenta ni enviar grabaciones." : "Note: playback depends on browser support and voices installed on your device. No account or voice upload is required."}</p>
+              </section>}
               {currentQuiz && <section className="quiz-box"><div className="quiz-heading"><Target size={19}/><h3>{t.practice}</h3></div><p>{currentQuiz.question[lang]}</p><div className="quiz-options">{currentQuiz.options[lang].map((option, index) => <button key={option} className={answer === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setAnswer(index);setChecked(false);}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={answer === null} onClick={() => setChecked(true)}>{t.check}<ArrowRight size={15}/></button>{checked && <div className={answer === currentQuiz.answer ? "quiz-feedback good" : "quiz-feedback retry"}>{answer === currentQuiz.answer ? <Check size={17}/> : <Target size={17}/>}<div><strong>{answer === currentQuiz.answer ? t.correct : t.incorrect}</strong><p>{t.explanation}: {currentQuiz.explanation[lang]}</p></div></div>}</section>}
               {lessonExercises.length > 0 && <section className="math-practice-box">
                 <div className="math-practice-heading"><div><span className="course-kicker">{lang === "es" ? "APLICA LO APRENDIDO" : "APPLY WHAT YOU LEARNED"}</span><h3>{t.exerciseBank}</h3></div><span className="math-practice-count">{lessonExercises.length} {lang === "es" ? "ejercicios" : "exercises"}</span></div>
