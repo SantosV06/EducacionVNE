@@ -2,7 +2,7 @@ name: VNE Education CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/education-platform-auth-foundation']
   pull_request:
     branches: [main]
 
