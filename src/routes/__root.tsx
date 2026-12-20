@@ -1,3 +1,4 @@
+import "../styles.css";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 
 function RootDocument() {
