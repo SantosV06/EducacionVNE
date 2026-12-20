@@ -1,13 +1,44 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Globe2, GraduationCap, Languages, Menu, Search, Sparkles, Target } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, GraduationCap, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
 import { advancedMathCourses } from "./math-advanced";
 import { advancedMathPractice } from "./math-advanced-practice";
+import { englishCourses } from "./english-courses";
+import { englishSupplementCourses } from "./english-supplement";
+import { mathSupplementCourses } from "./math-supplement";
+import { mathSupplementPractice } from "./math-supplement-practice";
+import { englishPractice } from "./english-practice";
 
-const allMathCourses = [...mathCourses, ...advancedMathCourses];
-const allCourses = [...courses, ...allMathCourses];
+const englishCoreCourses = [...courses.filter((course) => course.language === "english"), ...englishCourses];
+const englishTransversalCourse = englishSupplementCourses.find((course) => course.level === "Transversal");
+const expandedEnglishCourses = englishCoreCourses.map((course) => {
+  const supplement = englishSupplementCourses.find((extra) => extra.level === course.level && extra.level !== "Transversal");
+  return supplement ? { ...course, lessons: [...course.lessons, ...supplement.lessons] } : course;
+});
+const mathSupplementTargets: Record<string, string> = {
+  "math-supp-arithmetic": "math-arithmetic",
+  "math-supp-algebra": "math-algebra",
+  "math-supp-geometry": "math-geometry",
+  "math-supp-trig": "math-trigonometry",
+  "math-supp-precalc": "math-functions",
+  "math-supp-differential": "math-calculus",
+  "math-supp-integral": "math-calculus",
+  "math-supp-statistics": "math-statistics",
+  "math-supp-engineering": "math-advanced-engineering"
+};
+const mathCoreCourses = [...mathCourses, ...advancedMathCourses];
+const allMathCourses = mathCoreCourses.map((course) => {
+  const extraLessons = mathSupplementCourses
+    .filter((extra) => mathSupplementTargets[extra.id] === course.id)
+    .flatMap((extra) => extra.lessons);
+  return extraLessons.length ? { ...course, lessons: [...course.lessons, ...extraLessons] } : course;
+});
+const allEnglishCourses = englishTransversalCourse
+  ? [...expandedEnglishCourses, englishTransversalCourse]
+  : expandedEnglishCourses;
+const allCourses = [...courses.filter((course) => course.language !== "english"), ...allEnglishCourses, ...allMathCourses];
 
 const copy = {
   es: {
@@ -54,11 +85,29 @@ function App() {
   const [assessmentResponses, setAssessmentResponses] = useState<number[]>([]);
   const [assessmentAnswer, setAssessmentAnswer] = useState<number | null>(null);
   const [assessmentChecked, setAssessmentChecked] = useState(false);
+  const [selectedListeningIndex, setSelectedListeningIndex] = useState(0);
+  const [listeningAnswers, setListeningAnswers] = useState<Record<string, number>>({});
+  const [listeningChecked, setListeningChecked] = useState<string[]>([]);
+  const [transcriptVisible, setTranscriptVisible] = useState(false);
+  const [visibleSpeakingModels, setVisibleSpeakingModels] = useState<string[]>([]);
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
   const [menuOpen, setMenuOpen] = useState(false);
   const t = copy[lang];
+
+  function speakEnglish(text: string, rate = 0.95) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find((item) => item.lang.toLowerCase() === "en-us")
+      ?? voices.find((item) => item.lang.toLowerCase().startsWith("en-"));
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  }
 
   const visibleCourses = useMemo(() => allCourses.filter((course) => {
     const matchesFilter = filter === "all" || course.language === filter;
@@ -67,7 +116,8 @@ function App() {
   }), [filter, query, lang]);
 
   function startCumulativeAssessment() {
-    const pool = allMathCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
+    const poolCourses = activeCourse?.language === "english" ? allEnglishCourses : allMathCourses;
+    const pool = poolCourses.flatMap((course) => course.lessons).filter((lesson) => lesson.quiz);
     const shuffled = [...pool];
     for (let i = shuffled.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -107,6 +157,15 @@ function App() {
     setActiveLesson(course.lessons[0]);
     setAnswer(null);
     setChecked(false);
+    setAssessmentQuestions([]);
+    setAssessmentIndex(0);
+    setAssessmentResponses([]);
+    setAssessmentAnswer(null);
+    setAssessmentChecked(false);
+    setSelectedListeningIndex(0);
+    setTranscriptVisible(false);
+    setVisibleSpeakingModels([]);
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -118,6 +177,7 @@ function App() {
   }
 
   function closeCourse() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     setActiveCourse(null);
     setActiveLesson(null);
     setAnswer(null);
@@ -126,10 +186,14 @@ function App() {
 
   const lessonIndex = activeCourse && activeLesson ? activeCourse.lessons.findIndex((lesson) => lesson.id === activeLesson.id) : -1;
   const currentQuiz = activeLesson?.quiz;
-  const lessonExercises = activeCourse ? mathPractice[activeCourse.id] ?? advancedMathPractice[activeCourse.id] ?? [] : [];
+  const lessonExercises = activeCourse?.language === "math"
+    ? [...(mathPractice[activeCourse.id] ?? []), ...(advancedMathPractice[activeCourse.id] ?? []), ...(mathSupplementPractice[activeCourse.id] ?? [])]
+    : [];
   const currentAssessmentQuestion = assessmentQuestions[assessmentIndex];
   const assessmentScore = assessmentResponses.reduce((score, response, index) => score + (response === assessmentQuestions[index]?.quiz?.answer ? 1 : 0), 0);
   const progress = activeCourse ? Math.round(activeCourse.lessons.filter((lesson) => done.includes(lesson.id)).length / activeCourse.lessons.length * 100) : 0;
+  const levelPractice = activeCourse?.language === "english" ? englishPractice[activeCourse.level] : undefined;
+  const activeListening = levelPractice?.listening[selectedListeningIndex] ?? levelPractice?.listening[0];
 
   return (
     <div className="app-shell">
@@ -167,6 +231,37 @@ function App() {
               <h1>{activeLesson.title[lang]}</h1>
               <div className="lesson-prose">{activeLesson.content[lang].map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
               {activeLesson.vocabulary && <section className="vocabulary-box"><h3><Languages size={18}/>{t.vocabulary}</h3><div className="vocabulary-grid">{activeLesson.vocabulary.map((item) => <div key={item.term}><strong>{item.term}</strong><span>{item.meaning}</span></div>)}</div></section>}
+              {levelPractice && activeListening && <section className="english-practice-box">
+                <div className="english-practice-heading"><div><span className="course-kicker">{lang === "es" ? "HABILIDADES DE COMUNICACIÓN" : "COMMUNICATION SKILLS"}</span><h3><Headphones size={20}/>{lang === "es" ? "Listening · Comprensión auditiva" : "Listening · Understand spoken English"}</h3></div><span className="english-level-pill">{activeCourse.level}</span></div>
+                <p className="english-practice-intro">{lang === "es" ? "Escucha cada diálogo, intenta responder sin leer y después consulta la transcripción. El audio se genera con la voz inglesa disponible en tu navegador." : "Listen to each dialogue, try to answer without reading, and then check the transcript. Audio is generated with the English voice available in your browser."}</p>
+                <div className="listening-selector">{levelPractice.listening.map((exercise, index) => <button key={exercise.id} className={selectedListeningIndex === index ? "active" : ""} onClick={() => {setSelectedListeningIndex(index);setTranscriptVisible(false);}}><span>{String(index + 1).padStart(2, "0")}</span>{lang === "es" ? exercise.titleEs : exercise.title}</button>)}</div>
+                <div className="listening-card">
+                  <div className="listening-context"><span>{lang === "es" ? "SITUACIÓN" : "SITUATION"}</span><h4>{lang === "es" ? activeListening.titleEs : activeListening.title}</h4><p>{lang === "es" ? activeListening.contextEs : activeListening.context}</p></div>
+                  <div className="audio-controls">
+                    <button onClick={() => speakEnglish(activeListening.transcript, 0.95)}><Volume2 size={16}/>{lang === "es" ? "Escuchar" : "Listen"}</button>
+                    <button className="secondary-audio" onClick={() => speakEnglish(activeListening.transcript, 0.76)}><RotateCcw size={15}/>{lang === "es" ? "Más despacio" : "Slower"}</button>
+                    <button className="stop-audio" onClick={() => {if ("speechSynthesis" in window) window.speechSynthesis.cancel();}}>{lang === "es" ? "Detener" : "Stop"}</button>
+                  </div>
+                  <div className="transcript-toggle-row"><button onClick={() => setTranscriptVisible((visible) => !visible)}>{transcriptVisible ? <EyeOff size={15}/> : <Eye size={15}/>} {transcriptVisible ? (lang === "es" ? "Ocultar transcripción" : "Hide transcript") : (lang === "es" ? "Mostrar transcripción y vocabulario" : "Show transcript and vocabulary")}</button></div>
+                  {transcriptVisible && <div className="listening-transcript"><p>{activeListening.transcript}</p>{lang === "es" && <p className="transcript-translation">{activeListening.translation}</p>}<div className="listening-vocabulary">{activeListening.vocabulary.map((item) => <span key={item.term}><strong>{item.term}</strong><small>{item.meaning}</small></span>)}</div></div>}
+                  <div className="listening-question"><span>{lang === "es" ? "COMPRUEBA TU COMPRENSIÓN" : "CHECK YOUR UNDERSTANDING"}</span><h4>{activeListening.question}</h4><div className="quiz-options">{activeListening.options.map((option, index) => <button key={option} className={listeningAnswers[activeListening.id] === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setListeningAnswers((current) => ({...current,[activeListening.id]:index}));setListeningChecked((current) => current.filter((id) => id !== activeListening.id));}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={listeningAnswers[activeListening.id] === undefined} onClick={() => setListeningChecked((current) => current.includes(activeListening.id) ? current : [...current, activeListening.id])}>{lang === "es" ? "Comprobar" : "Check answer"}<ArrowRight size={15}/></button>{listeningChecked.includes(activeListening.id) && <div className={listeningAnswers[activeListening.id] === activeListening.answer ? "quiz-feedback good" : "quiz-feedback retry"}><CheckCircle2 size={16}/><div><strong>{listeningAnswers[activeListening.id] === activeListening.answer ? (lang === "es" ? "Respuesta correcta" : "Correct answer") : (lang === "es" ? "Inténtalo de nuevo" : "Try again")}</strong><p>{lang === "es" ? activeListening.explanationEs : activeListening.explanation}</p></div></div>}</div>
+                </div>
+                <div className="speaking-heading"><div><span className="course-kicker">{lang === "es" ? "PRODUCCIÓN ORAL" : "SPOKEN PRODUCTION"}</span><h3><MessageCircle size={20}/>{lang === "es" ? "Speaking · Practica hablar" : "Speaking · Build confidence"}</h3></div></div>
+                <p className="english-practice-intro">{lang === "es" ? "Responde en voz alta. Escucha la consigna, organiza tus ideas y compara tu respuesta con el ejemplo cuando termines. La plataforma no graba ni califica tu voz." : "Answer out loud. Listen to the prompt, organize your ideas, and compare your response with the sample when you finish. The platform does not record or grade your voice."}</p>
+                <div className="speaking-card-list">{levelPractice.speaking.map((exercise, index) => {
+                  const modelVisible = visibleSpeakingModels.includes(exercise.id);
+                  return <article className="speaking-card" key={exercise.id}>
+                    <div className="speaking-card-top"><span>{lang === "es" ? "RETO ORAL" : "SPEAKING TASK"} {String(index + 1).padStart(2, "0")}</span><AudioLines size={18}/></div>
+                    <h4>{lang === "es" ? exercise.titleEs : exercise.title}</h4><p className="speaking-goal">{lang === "es" ? exercise.goalEs : exercise.goal}</p>
+                    <div className="speaking-prompt"><span>{lang === "es" ? "TU CONSIGNA" : "YOUR PROMPT"}</span><p>{lang === "es" ? exercise.promptEs : exercise.prompt}</p><button onClick={() => speakEnglish(exercise.prompt, 0.9)}><Volume2 size={15}/>{lang === "es" ? "Escuchar consigna" : "Listen to prompt"}</button></div>
+                    <div className="useful-phrases"><strong>{lang === "es" ? "Expresiones útiles" : "Useful phrases"}</strong><div>{exercise.usefulPhrases.map((phrase) => <span key={phrase}>{phrase}</span>)}</div></div>
+                    <div className="pronunciation-tip"><Lightbulb size={16}/><p><strong>{lang === "es" ? "Pronunciación" : "Pronunciation"}:</strong> {exercise.pronunciationTip}</p></div>
+                    <div className="speaking-actions"><button onClick={() => setVisibleSpeakingModels((current) => modelVisible ? current.filter((id) => id !== exercise.id) : [...current, exercise.id])}>{modelVisible ? <EyeOff size={15}/> : <Eye size={15}/>} {modelVisible ? (lang === "es" ? "Ocultar ejemplo" : "Hide sample") : (lang === "es" ? "Ver ejemplo de respuesta" : "View sample answer")}</button><button className="sample-audio" onClick={() => speakEnglish(exercise.modelAnswer, 0.9)}><Volume2 size={15}/>{lang === "es" ? "Escuchar ejemplo" : "Hear sample"}</button></div>
+                    {modelVisible && <div className="speaking-model"><span>{lang === "es" ? "RESPUESTA MODELO" : "SAMPLE ANSWER"}</span><p>{exercise.modelAnswer}</p>{lang === "es" && <p className="transcript-translation">{exercise.modelEs}</p>}</div>}
+                  </article>;
+                })}</div>
+                <p className="speech-support-note">{lang === "es" ? "Nota: la reproducción depende de la compatibilidad y las voces instaladas en el navegador o dispositivo. No se necesita crear una cuenta ni enviar grabaciones." : "Note: playback depends on browser support and voices installed on your device. No account or voice upload is required."}</p>
+              </section>}
               {currentQuiz && <section className="quiz-box"><div className="quiz-heading"><Target size={19}/><h3>{t.practice}</h3></div><p>{currentQuiz.question[lang]}</p><div className="quiz-options">{currentQuiz.options[lang].map((option, index) => <button key={option} className={answer === index ? "quiz-option chosen" : "quiz-option"} onClick={() => {setAnswer(index);setChecked(false);}}><span>{String.fromCharCode(65 + index)}</span>{option}</button>)}</div><button className="check-answer" disabled={answer === null} onClick={() => setChecked(true)}>{t.check}<ArrowRight size={15}/></button>{checked && <div className={answer === currentQuiz.answer ? "quiz-feedback good" : "quiz-feedback retry"}>{answer === currentQuiz.answer ? <Check size={17}/> : <Target size={17}/>}<div><strong>{answer === currentQuiz.answer ? t.correct : t.incorrect}</strong><p>{t.explanation}: {currentQuiz.explanation[lang]}</p></div></div>}</section>}
               {lessonExercises.length > 0 && <section className="math-practice-box">
                 <div className="math-practice-heading"><div><span className="course-kicker">{lang === "es" ? "APLICA LO APRENDIDO" : "APPLY WHAT YOU LEARNED"}</span><h3>{t.exerciseBank}</h3></div><span className="math-practice-count">{lessonExercises.length} {lang === "es" ? "ejercicios" : "exercises"}</span></div>
@@ -183,9 +278,9 @@ function App() {
                   })}
                 </div>
               </section>}
-              {activeCourse.language === "math" && <section className="assessment-box">
-                <div className="assessment-heading"><div><span className="course-kicker">{lang === "es" ? "REPASO GENERAL" : "CUMULATIVE REVIEW"}</span><h3>{lang === "es" ? "Evaluación acumulativa" : "Cumulative assessment"}</h3></div><span className="assessment-tag">{lang === "es" ? "10 preguntas" : "10 questions"}</span></div>
-                <p>{lang === "es" ? "Pon a prueba lo aprendido en los programas de Matemáticas. El sistema selecciona diez preguntas al azar y corrige cada respuesta." : "Test what you have learned across the Mathematics programs. The system randomly selects ten questions and grades each answer."}</p>
+              {(activeCourse.language === "math" || activeCourse.language === "english") && <section className="assessment-box">
+                <div className="assessment-heading"><div><span className="course-kicker">{lang === "es" ? "REPASO GENERAL" : "CUMULATIVE REVIEW"}</span><h3>{activeCourse.language === "english" ? (lang === "es" ? "Evaluación de inglés" : "English assessment") : (lang === "es" ? "Evaluación acumulativa" : "Cumulative assessment")}</h3></div><span className="assessment-tag">{lang === "es" ? "10 preguntas" : "10 questions"}</span></div>
+                <p>{activeCourse.language === "english" ? (lang === "es" ? "Comprueba tu dominio de gramática, vocabulario y comunicación. Se seleccionan diez preguntas aleatorias de los niveles disponibles y se corrige cada respuesta." : "Check your grammar, vocabulary and communication skills. Ten random questions are selected from the available levels and each answer is graded.") : (lang === "es" ? "Pon a prueba lo aprendido en los programas de Matemáticas. El sistema selecciona diez preguntas al azar y corrige cada respuesta." : "Test what you have learned across the Mathematics programs. The system randomly selects ten questions and grades each answer.")}</p>
                 {assessmentQuestions.length === 0 ? <button className="assessment-primary" onClick={startCumulativeAssessment}>{lang === "es" ? "Iniciar evaluación aleatoria" : "Start random assessment"}<ArrowRight size={15}/></button> : assessmentIndex < assessmentQuestions.length && currentAssessmentQuestion?.quiz ? <div className="assessment-question">
                   <div className="assessment-progress"><span>{lang === "es" ? "Pregunta" : "Question"} {assessmentIndex + 1} / {assessmentQuestions.length}</span><strong>{assessmentScore} {lang === "es" ? "correctas" : "correct"}</strong></div>
                   <div className="assessment-track"><span style={{width: ((assessmentIndex + 1) / assessmentQuestions.length * 100) + "%"}}/></div>
@@ -205,7 +300,7 @@ function App() {
             <div className="hero-art"><div className="art-glow"/><div className="art-card card-back"><span className="art-dot">✳</span><small>LEARN · GROW · SHARE</small><div className="art-lines"><i/><i/><i/></div></div><div className="art-card card-front"><div className="art-card-top"><span className="art-icon"><BookOpen size={20}/></span><span className="art-pill">A1 · BEGINNER</span></div><div className="art-word">Hello<span>.</span></div><div className="art-translation">/həˈləʊ/ · hola</div><div className="art-divider"/><div className="art-mini-row"><span>My name is Ana.</span><span>→</span></div><div className="art-mini-row"><span>Nice to meet you.</span><span>✓</span></div><div className="art-progress"><span/></div><small>YOUR LEARNING JOURNEY</small></div><div className="floating-note"><span><Sparkles size={16}/></span><div><strong>One step at a time</strong><small>Small lessons. Real progress.</small></div></div><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/></div>
           </section>
           <section className="value-strip"><div><span className="value-icon"><BookOpen size={19}/></span><strong>{t.free}</strong></div><div><span className="value-icon"><Target size={19}/></span><strong>{t.self}</strong></div><div><span className="value-icon"><Globe2 size={19}/></span><strong>{t.open}</strong></div></section>
-          <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>{courses.length + mathCourses.length}</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
+          <section className="courses-section section-wrap" id="cursos"><div className="section-heading"><div><div className="eyebrow dark">{t.coursesLabel}</div><h2>{t.coursesTitle}</h2><p>{t.coursesText}</p></div><div className="course-count"><strong>{allCourses.length}</strong><span>PROGRAMAS<br/>DISPONIBLES</span></div></div>
             <div className="catalog-tools"><div className="filter-tabs"><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>{t.all}</button><button className={filter === "english" ? "active" : ""} onClick={() => setFilter("english")}>{t.english}</button><button className={filter === "spanish" ? "active" : ""} onClick={() => setFilter("spanish")}>{t.spanish}</button><button className={filter === "math" ? "active" : ""} onClick={() => setFilter("math")}>{t.mathematics}</button></div><label className="search-box"><Search size={17}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search}/><kbd>⌕</kbd></label></div>
             <div className="course-grid">{visibleCourses.map((course, index) => <article className={index % 2 ? "course-card course-card-warm" : "course-card"} key={course.id}><div className="course-visual"><div className="course-visual-top"><span>{course.language === "english" ? "ENGLISH" : course.language === "spanish" ? "ESPAÑOL" : "MATEMÁTICAS"}</span><span>{course.level}</span></div><div className={course.language === "english" ? "language-art english-art" : course.language === "spanish" ? "language-art spanish-art" : "language-art math-art"}>{course.language === "english" ? <><span className="big-letter">A</span><span className="small-word">hello</span><span className="art-star">✳</span></> : course.language === "spanish" ? <><span className="big-letter">Ñ</span><span className="small-word">¡hola!</span><span className="art-star">✳</span></> : <><span className="big-letter">∑</span><span className="small-word">x² + y²</span><span className="art-star">π</span></>}</div><div className="visual-caption">{course.language === "english" ? "LANGUAGE · COMMUNICATION" : course.language === "spanish" ? "IDIOMA · COMUNICACIÓN" : "CIENCIA · RAZONAMIENTO"}</div></div><div className="course-card-body"><div className="course-meta"><span>{t.level} {course.level}</span><span><BookOpen size={14}/>{course.lessons.length} {t.lessons}</span></div><h3>{course.title[lang]}</h3><p>{course.description[lang]}</p><button className="course-link" onClick={() => openCourse(course)}>{t.view}<ArrowRight size={16}/></button></div></article>)}</div>
             {visibleCourses.length === 0 && <div className="empty-state">{t.empty}</div>}

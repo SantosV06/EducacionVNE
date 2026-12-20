@@ -42,3 +42,58 @@
 .assessment-result>strong{color:#315e48;font:700 27px Manrope}
 .assessment-result>span{margin-right:auto;color:#718078;font-size:11px}
 @media(max-width:680px){.assessment-box{padding:17px;margin-top:25px}.assessment-heading h3{font-size:20px}.assessment-result{align-items:flex-start}.assessment-result>span{width:100%;margin:0}.assessment-result .assessment-primary{width:100%}}
+
+
+/* English listening and speaking practice */
+.english-practice-box{margin-top:36px;padding:clamp(18px,3vw,28px);border:1px solid #dfe9e1;border-radius:16px;background:#f7faf7}
+.english-practice-heading,.speaking-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.english-practice-heading h3,.speaking-heading h3{display:flex;align-items:center;gap:9px;margin:8px 0 0;color:#1e4433;font:700 22px Manrope,sans-serif;letter-spacing:-.6px}
+.english-level-pill{padding:7px 11px;border-radius:20px;background:#e5efe6;color:#416d50;font-size:10px;font-weight:800}
+.english-practice-intro{margin:12px 0 18px;color:#718078;font-size:12px;line-height:1.75}
+.listening-selector{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+.listening-selector button{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #e2e9e2;border-radius:8px;background:#fff;color:#607167;font-size:11px;font-weight:650}
+.listening-selector button.active{border-color:#8dad93;background:#edf5ed;color:#315e48}
+.listening-selector button span{font-size:9px;color:#8a9b8e}
+.listening-card,.speaking-card{padding:19px;border:1px solid #e5ebe5;border-radius:12px;background:#fff}
+.listening-context>span,.listening-question>span,.speaking-model>span{font-size:9px;font-weight:800;letter-spacing:1px;color:#79917e}
+.listening-context h4,.speaking-card h4{margin:7px 0 5px;color:#294b37;font:700 17px Manrope,sans-serif}
+.listening-context p,.speaking-goal{margin:0;color:#819087;font-size:11px;line-height:1.6}
+.audio-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.audio-controls button,.speaking-prompt button,.speaking-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px;border:0;border-radius:7px;background:#315e48;color:#fff;font-size:10px;font-weight:750}
+.audio-controls button.secondary-audio,.speaking-actions button.sample-audio{background:#edf4ed;color:#3c694b}
+.audio-controls button.stop-audio{background:#f2f4f1;color:#65756a}
+.transcript-toggle-row{margin-top:13px}
+.transcript-toggle-row button{display:inline-flex;align-items:center;gap:7px;padding:7px 0;border:0;background:transparent;color:#477353;font-size:10px;font-weight:750}
+.listening-transcript{margin-top:10px;padding:15px;border-radius:9px;background:#f5f8f4;border:1px solid #e8eee7}
+.listening-transcript>p{margin:0;color:#425d4b;font-size:13px;line-height:1.8}
+.listening-transcript>p.transcript-translation,.transcript-translation{margin-top:9px;color:#839087;font-size:11px;line-height:1.7}
+.listening-vocabulary{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.listening-vocabulary span{display:grid;gap:3px;padding:7px 9px;border-radius:7px;background:white;border:1px solid #e6ece5}
+.listening-vocabulary strong{color:#42694e;font-size:10px}
+.listening-vocabulary small{color:#87938b;font-size:9px}
+.listening-question{margin-top:19px;padding-top:17px;border-top:1px solid #edf0eb}
+.listening-question h4{margin:7px 0 12px;color:#334b3b;font-size:13px;line-height:1.6}
+.speaking-heading{margin-top:31px}
+.speaking-heading h3{font-size:21px}
+.speaking-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.speaking-card{padding:17px;min-width:0}
+.speaking-card-top{display:flex;justify-content:space-between;align-items:center;color:#709078}
+.speaking-card-top span{font-size:9px;font-weight:800;letter-spacing:1px}
+.speaking-card h4{font-size:16px;margin-top:11px}
+.speaking-prompt{margin-top:13px;padding:13px;border-radius:9px;background:#f5f8f4}
+.speaking-prompt>span{font-size:9px;font-weight:800;letter-spacing:.9px;color:#79917e}
+.speaking-prompt p{margin:7px 0 11px;color:#506458;font-size:12px;line-height:1.7}
+.speaking-prompt button{padding:7px 10px;font-size:9px}
+.useful-phrases{margin-top:13px}
+.useful-phrases>strong{font-size:10px;color:#536a59}
+.useful-phrases>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.useful-phrases span{padding:6px 8px;border-radius:6px;background:#edf4ed;color:#52745a;font-size:9px;font-weight:650}
+.pronunciation-tip{display:flex;align-items:flex-start;gap:8px;margin-top:13px;color:#a0824e}
+.pronunciation-tip p{margin:0;color:#7e755f;font-size:10px;line-height:1.6}
+.pronunciation-tip strong{color:#78623c}
+.speaking-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.speaking-actions button{padding:8px 10px;background:#315e48;font-size:9px}
+.speaking-model{margin-top:13px;padding:13px;border-radius:8px;background:#f7f9f6;border:1px solid #e9eee8}
+.speaking-model>p{margin:7px 0 0;color:#405a49;font-size:12px;line-height:1.8}
+.speech-support-note{margin:14px 0 0;color:#8a968e;font-size:10px;line-height:1.6}
+@media(max-width:760px){.speaking-card-list{grid-template-columns:1fr}.english-practice-box{padding:17px;margin-top:25px}.english-practice-heading h3,.speaking-heading h3{font-size:19px}.listening-card,.speaking-card{padding:14px}}
