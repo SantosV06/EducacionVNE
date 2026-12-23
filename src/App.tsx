@@ -100,6 +100,13 @@ function App() {
   const [done, setDone] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("vne-education-progress") || "[]") as string[]; } catch { return []; }
   });
+  const [userEmail, setUserEmail] = useState<string | null>(localStorage.getItem("vne-user-email"));
+  const [token, setToken] = useState<string | null>(localStorage.getItem("vne-user-token"));
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authError, setAuthError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const t = copy[lang];
 
@@ -153,10 +160,55 @@ function App() {
     setAssessmentChecked(false);
   }
 
+  async function handleAuth() {
+    setAuthError("");
+    const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: authEmail, password: authPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) { setAuthError(data.error || "Error"); return; }
+      if (authMode === "register") {
+        setAuthError("Registrado. Ahora inicia sesión.");
+        setAuthMode("login");
+        return;
+      }
+      setUserEmail(data.email);
+      setToken(data.token);
+      localStorage.setItem("vne-user-email", data.email);
+      localStorage.setItem("vne-user-token", data.token);
+      setShowAuth(false);
+      // Load progress
+      const progRes = await fetch("/api/progress", { headers: { Authorization: `Bearer ${data.token}` } });
+      const prog = await progRes.json();
+      if (prog.completed_lessons) {
+        setDone(prog.completed_lessons);
+        localStorage.setItem("vne-education-progress", JSON.stringify(prog.completed_lessons));
+      }
+    } catch (e) { setAuthError("Error de conexión"); }
+  }
+
+  function logout() {
+    setUserEmail(null);
+    setToken(null);
+    localStorage.removeItem("vne-user-email");
+    localStorage.removeItem("vne-user-token");
+  }
+
   function markComplete(lessonId: string) {
     const updated = done.includes(lessonId) ? done : [...done, lessonId];
     setDone(updated);
     try { localStorage.setItem("vne-education-progress", JSON.stringify(updated)); } catch { /* Storage may be unavailable. */ }
+    if (token) {
+      fetch("/api/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ completed: updated })
+      }).catch(() => {});
+    }
   }
 
   function openCourse(course: Course) {
@@ -222,7 +274,32 @@ function App() {
           <span>/</span>
           <button className={lang === "en" ? "selected" : ""} onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
         </div>
+        <div className="auth-area">
+          {userEmail ? (
+            <>
+              <span className="user-email">{userEmail}</span>
+              <button onClick={logout}>Salir</button>
+            </>
+          ) : (
+            <button onClick={() => setShowAuth(true)}>Entrar / Registrarse</button>
+          )}
+        </div>
       </header>
+      {showAuth && (
+        <div className="auth-modal">
+          <div className="auth-box">
+            <h3>{authMode === "login" ? "Iniciar sesión" : "Registrarse"}</h3>
+            <input type="email" placeholder="Correo" value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
+            <input type="password" placeholder="Contraseña" value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
+            {authError && <p className="auth-error">{authError}</p>}
+            <button onClick={handleAuth}>{authMode === "login" ? "Entrar" : "Crear cuenta"}</button>
+            <button onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
+              {authMode === "login" ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Entra"}
+            </button>
+            <button onClick={() => setShowAuth(false)}>Cerrar</button>
+          </div>
+        </div>
+      )}
 
       {activeCourse && activeLesson ? (
         <main className="learning-view">
