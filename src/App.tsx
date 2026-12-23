@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, GraduationCap, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
 import { mathPractice } from "./math-practice";
@@ -258,7 +258,7 @@ function App() {
     <div className="app-shell">
       <header className="site-header">
         <a className="brand" href="#inicio" onClick={closeCourse} aria-label="VNE Educación, inicio">
-          <span className="brand-mark"><GraduationCap size={23} strokeWidth={1.8} /></span>
+          <span className="brand-mark"><img src="/favicon.svg" alt="Logo Fundación VNE" /></span>
           <span className="brand-copy"><strong>VNE <em>Educación</em></strong><small>FUNDACIÓN VENEZUELA NUEVA ESPERANZA</small></span>
         </a>
         <button className="mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}><Menu size={21} /></button>
@@ -393,7 +393,7 @@ function App() {
           <section className="future-section section-wrap" id="iniciativa"><div className="future-copy"><div className="eyebrow dark">{t.departments}</div><h2>{t.departmentsTitle}</h2><p>{t.departmentsText}</p></div><div className="future-cards"><div><span className="future-icon electricity"><Sparkles size={20}/></span><strong>{t.electricity}</strong><small>{t.soon}</small></div><div><span className="future-icon electronics"><Globe2 size={20}/></span><strong>{t.electronics}</strong><small>{lang === "es" ? "Disponible en catálogo" : "Available in catalog"}</small></div></div></section>
         </main>
       )}
-      <footer className="site-footer"><a className="footer-brand" href="#inicio" onClick={closeCourse}><span className="brand-mark"><GraduationCap size={21}/></span><strong>VNE Educación</strong></a><p>{t.footer}</p><div><span>{t.public}</span><span>·</span><span>{t.noCert}</span></div><small>© {new Date().getFullYear()} Fundación Venezuela Nueva Esperanza</small></footer>
+      <footer className="site-footer"><a className="footer-brand" href="#inicio" onClick={closeCourse}><span className="brand-mark"><img src="/favicon.svg" alt="" /></span><strong>VNE Educación</strong></a><p>{t.footer}</p><div><span>{t.public}</span><span>·</span><span>{t.noCert}</span></div><small>© {new Date().getFullYear()} Fundación Venezuela Nueva Esperanza</small></footer>
     </div>
   );
 }
