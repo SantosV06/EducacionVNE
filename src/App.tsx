@@ -310,7 +310,7 @@ function App() {
             <button className="nav-cta" onClick={logout}>Salir</button>
           ) : (
             <button className="nav-cta" onClick={() => { setShowAuth(true); setAuthMode("login"); setAuthError(""); }}>
-              Entrar / Registrar
+              Entrar
             </button>
           )}
         </div>
