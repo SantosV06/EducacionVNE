@@ -301,6 +301,7 @@ function App() {
       <header className="site-header">
         <a className="brand" href="#inicio" onClick={closeCourse} aria-label="VNE Educación, inicio">
           <span className="brand-mark"><img src="/favicon.svg" alt="Logo Fundación VNE" /></span>
+          <span className="brand-copy"><strong>VNE <em>Educación</em></strong></span>
         </a>
         <div className="header-actions">
           <button className="lang-toggle" onClick={() => setLang(lang === "es" ? "en" : "es")} aria-label="Cambiar idioma">
