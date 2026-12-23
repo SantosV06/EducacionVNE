@@ -4,6 +4,28 @@ export const config = {
   runtime: 'edge',
 };
 
+async function ensureTables(sql: any) {
+  await sql`CREATE TABLE IF NOT EXISTS education_users (
+    id SERIAL PRIMARY KEY,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS education_progress (
+    user_id TEXT PRIMARY KEY,
+    completed_lessons JSONB DEFAULT '[]',
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+  )`;
+  await sql`CREATE TABLE IF NOT EXISTS education_password_resets (
+    id SERIAL PRIMARY KEY,
+    email TEXT NOT NULL,
+    token TEXT UNIQUE NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+  )`;
+}
+
 async function hashPassword(password: string): Promise<string> {
   const encoder = new TextEncoder();
   const data = encoder.encode(password);
@@ -61,7 +83,9 @@ async function sendResetEmail(email: string, token: string) {
 }
 
 export default async function handler(request: Request) {
+  try {
   const sql = neon(process.env.DATABASE_URL!);
+  await ensureTables(sql);
   const url = new URL(request.url);
   const action = url.pathname.split('/').pop();
 
@@ -72,8 +96,9 @@ export default async function handler(request: Request) {
     try {
       await sql`INSERT INTO education_users (email, password_hash) VALUES (${email}, ${hash}) ON CONFLICT (email) DO NOTHING`;
       return new Response(JSON.stringify({ success: true, message: 'Usuario registrado' }), { status: 200 });
-    } catch (e) {
-      return new Response(JSON.stringify({ error: 'Error al registrar' }), { status: 500 });
+    } catch (e: any) {
+      const msg = e?.message || String(e);
+      return new Response(JSON.stringify({ error: 'Error al registrar: ' + msg }), { status: 500 });
     }
   }
 
@@ -121,4 +146,8 @@ export default async function handler(request: Request) {
   }
 
   return new Response('Not found', { status: 404 });
+  } catch (e: any) {
+    const msg = e?.message || String(e);
+    return new Response(JSON.stringify({ error: 'Error interno: ' + msg }), { status: 500 });
+  }
 }
