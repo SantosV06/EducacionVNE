@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Check, CheckCircle2, Clock3, Eye, EyeOff, Globe2, Headphones, Languages, Lightbulb, Menu, MessageCircle, RotateCcw, Search, Sparkles, Target, Volume2 } from "lucide-react";
 import { courses, type Course, type Language, type Lesson } from "./data";
 import { mathCourses } from "./math-courses";
@@ -103,12 +103,25 @@ function App() {
   const [userEmail, setUserEmail] = useState<string | null>(localStorage.getItem("vne-user-email"));
   const [token, setToken] = useState<string | null>(localStorage.getItem("vne-user-token"));
   const [showAuth, setShowAuth] = useState(false);
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot" | "reset">("login");
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authError, setAuthError] = useState("");
+  const [resetToken, setResetToken] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const t = copy[lang];
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("reset");
+    if (token) {
+      setResetToken(token);
+      setAuthMode("reset");
+      setShowAuth(true);
+      // Clean URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   function speakEnglish(text: string, rate = 0.95) {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -162,8 +175,33 @@ function App() {
 
   async function handleAuth() {
     setAuthError("");
-    const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
     try {
+      if (authMode === "forgot") {
+        const res = await fetch("/api/auth/forgot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: authEmail })
+        });
+        const data = await res.json();
+        if (!res.ok) { setAuthError(data.error || "Error"); return; }
+        setAuthError(data.message || "Revisa tu correo");
+        return;
+      }
+      if (authMode === "reset") {
+        if (!resetToken) { setAuthError("Token inválido"); return; }
+        const res = await fetch("/api/auth/reset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: resetToken, password: authPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) { setAuthError(data.error || "Error"); return; }
+        setAuthError("Contraseña actualizada. Ahora puedes entrar.");
+        setAuthMode("login");
+        setResetToken(null);
+        return;
+      }
+      const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -181,7 +219,6 @@ function App() {
       localStorage.setItem("vne-user-email", data.email);
       localStorage.setItem("vne-user-token", data.token);
       setShowAuth(false);
-      // Load progress
       const progRes = await fetch("/api/progress", { headers: { Authorization: `Bearer ${data.token}` } });
       const prog = await progRes.json();
       if (prog.completed_lessons) {
@@ -288,15 +325,38 @@ function App() {
       {showAuth && (
         <div className="auth-modal">
           <div className="auth-box">
-            <h3>{authMode === "login" ? "Iniciar sesión" : "Registrarse"}</h3>
-            <input type="email" placeholder="Correo" value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
-            <input type="password" placeholder="Contraseña" value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
+            <h3>
+              {authMode === "login" && "Iniciar sesión"}
+              {authMode === "register" && "Registrarse"}
+              {authMode === "forgot" && "Recuperar contraseña"}
+              {authMode === "reset" && "Nueva contraseña"}
+            </h3>
+            {authMode !== "reset" && (
+              <input type="email" placeholder="Correo" value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
+            )}
+            {(authMode === "login" || authMode === "register" || authMode === "reset") && (
+              <input type="password" placeholder={authMode === "reset" ? "Nueva contraseña" : "Contraseña"} value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
+            )}
             {authError && <p className="auth-error">{authError}</p>}
-            <button onClick={handleAuth}>{authMode === "login" ? "Entrar" : "Crear cuenta"}</button>
-            <button onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
-              {authMode === "login" ? "¿No tienes cuenta? Regístrate" : "¿Ya tienes cuenta? Entra"}
+            <button onClick={handleAuth}>
+              {authMode === "login" && "Entrar"}
+              {authMode === "register" && "Crear cuenta"}
+              {authMode === "forgot" && "Enviar enlace"}
+              {authMode === "reset" && "Guardar contraseña"}
             </button>
-            <button onClick={() => setShowAuth(false)}>Cerrar</button>
+            {authMode === "login" && (
+              <>
+                <button onClick={() => setAuthMode("register")}>¿No tienes cuenta? Regístrate</button>
+                <button onClick={() => { setAuthMode("forgot"); setAuthError(""); }}>¿Olvidaste tu contraseña?</button>
+              </>
+            )}
+            {authMode === "register" && (
+              <button onClick={() => setAuthMode("login")}>¿Ya tienes cuenta? Entra</button>
+            )}
+            {authMode === "forgot" && (
+              <button onClick={() => setAuthMode("login")}>Volver a iniciar sesión</button>
+            )}
+            <button onClick={() => { setShowAuth(false); setAuthMode("login"); setAuthError(""); }}>Cerrar</button>
           </div>
         </div>
       )}
