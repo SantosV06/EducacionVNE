@@ -109,6 +109,8 @@ function App() {
   const [authError, setAuthError] = useState("");
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showCookies, setShowCookies] = useState(() => !localStorage.getItem("vne-cookies-accepted"));
+  const [showProgressPrompt, setShowProgressPrompt] = useState(false);
   const t = copy[lang];
 
   useEffect(() => {
@@ -118,8 +120,11 @@ function App() {
       setResetToken(token);
       setAuthMode("reset");
       setShowAuth(true);
-      // Clean URL
       window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    // Show progress prompt if not logged in and has some progress
+    if (!userEmail && done.length > 0 && !localStorage.getItem("vne-progress-prompt-dismissed")) {
+      setTimeout(() => setShowProgressPrompt(true), 3000);
     }
   }, []);
 
@@ -296,67 +301,71 @@ function App() {
       <header className="site-header">
         <a className="brand" href="#inicio" onClick={closeCourse} aria-label="VNE Educación, inicio">
           <span className="brand-mark"><img src="/favicon.svg" alt="Logo Fundación VNE" /></span>
-          <span className="brand-copy"><strong>VNE <em>Educación</em></strong><small>FUNDACIÓN VENEZUELA NUEVA ESPERANZA</small></span>
         </a>
-        <button className="mobile-menu" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}><Menu size={21} /></button>
-        <nav className={menuOpen ? "main-nav is-open" : "main-nav"}>
-          <a href="#cursos" onClick={() => setMenuOpen(false)}>{t.navCourses}</a>
-          <a href="#metodo" onClick={() => setMenuOpen(false)}>{t.navMethod}</a>
-          <a href="#iniciativa" onClick={() => setMenuOpen(false)}>{t.navAbout}</a>
-          <button className="nav-cta" onClick={() => { setMenuOpen(false); document.getElementById("cursos")?.scrollIntoView({ behavior: "smooth" }); }}>{t.start}<ArrowRight size={15}/></button>
-        </nav>
-        <div className="language-switch" aria-label="Language selector">
-          <Globe2 size={16}/>
-          <button className={lang === "es" ? "selected" : ""} onClick={() => setLang("es")} aria-pressed={lang === "es"}>ES</button>
-          <span>/</span>
-          <button className={lang === "en" ? "selected" : ""} onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
-        </div>
-        <div className="auth-area">
-          {userEmail ? (
-            <>
-              <span className="user-email">{userEmail}</span>
-              <button onClick={logout}>Salir</button>
-            </>
-          ) : (
-            <button onClick={() => setShowAuth(true)}>Entrar / Registrarse</button>
-          )}
+        <div className="header-actions">
+          <button className="lang-toggle" onClick={() => setLang(lang === "es" ? "en" : "es")} aria-label="Cambiar idioma">
+            {lang.toUpperCase()}
+          </button>
+          <button className="menu-btn" aria-label={t.menu} onClick={() => setMenuOpen(!menuOpen)}>
+            <Menu size={22} />
+          </button>
         </div>
       </header>
+      {menuOpen && (
+        <div className="menu-overlay" onClick={() => setMenuOpen(false)}>
+          <nav className="menu-panel" onClick={e => e.stopPropagation()}>
+            <a href="#cursos" onClick={() => setMenuOpen(false)}>{t.navCourses}</a>
+            <a href="#metodo" onClick={() => setMenuOpen(false)}>{t.navMethod}</a>
+            <a href="#iniciativa" onClick={() => setMenuOpen(false)}>{t.navAbout}</a>
+            <hr />
+            {userEmail ? (
+              <>
+                <span className="menu-user">{userEmail}</span>
+                <button onClick={() => { logout(); setMenuOpen(false); }}>Salir</button>
+              </>
+            ) : (
+              <button className="menu-auth" onClick={() => { setShowAuth(true); setMenuOpen(false); }}>Entrar o Registrarse</button>
+            )}
+          </nav>
+        </div>
+      )}
       {showAuth && (
-        <div className="auth-modal">
-          <div className="auth-box">
+        <div className="auth-modal" onClick={() => { setShowAuth(false); setAuthMode("login"); setAuthError(""); }}>
+          <div className="auth-box" onClick={e => e.stopPropagation()} onTouchStart={e => { /* swipe down to close */ const startY = e.touches[0].clientY; const el = e.currentTarget; const onMove = (ev: TouchEvent) => { if (ev.touches[0].clientY - startY > 80) { setShowAuth(false); setAuthMode("login"); setAuthError(""); } }; const onEnd = () => { el.removeEventListener("touchmove", onMove); el.removeEventListener("touchend", onEnd); }; el.addEventListener("touchmove", onMove); el.addEventListener("touchend", onEnd); }}>
+            <div className="auth-handle" />
             <h3>
               {authMode === "login" && "Iniciar sesión"}
-              {authMode === "register" && "Registrarse"}
+              {authMode === "register" && "Crear cuenta"}
               {authMode === "forgot" && "Recuperar contraseña"}
               {authMode === "reset" && "Nueva contraseña"}
             </h3>
             {authMode !== "reset" && (
-              <input type="email" placeholder="Correo" value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
+              <input type="email" placeholder="Correo electrónico" value={authEmail} onChange={e => setAuthEmail(e.target.value)} />
             )}
             {(authMode === "login" || authMode === "register" || authMode === "reset") && (
               <input type="password" placeholder={authMode === "reset" ? "Nueva contraseña" : "Contraseña"} value={authPassword} onChange={e => setAuthPassword(e.target.value)} />
             )}
             {authError && <p className="auth-error">{authError}</p>}
-            <button onClick={handleAuth}>
+            <button className="auth-primary" onClick={handleAuth}>
               {authMode === "login" && "Entrar"}
               {authMode === "register" && "Crear cuenta"}
               {authMode === "forgot" && "Enviar enlace"}
               {authMode === "reset" && "Guardar contraseña"}
             </button>
-            {authMode === "login" && (
-              <>
-                <button onClick={() => setAuthMode("register")}>¿No tienes cuenta? Regístrate</button>
-                <button onClick={() => { setAuthMode("forgot"); setAuthError(""); }}>¿Olvidaste tu contraseña?</button>
-              </>
-            )}
-            {authMode === "register" && (
-              <button onClick={() => setAuthMode("login")}>¿Ya tienes cuenta? Entra</button>
-            )}
-            {authMode === "forgot" && (
-              <button onClick={() => setAuthMode("login")}>Volver a iniciar sesión</button>
-            )}
-            <button onClick={() => { setShowAuth(false); setAuthMode("login"); setAuthError(""); }}>Cerrar</button>
+            <div className="auth-links">
+              {authMode === "login" && (
+                <>
+                  <button type="button" onClick={() => setAuthMode("register")}>¿No tienes cuenta? Regístrate</button>
+                  <button type="button" onClick={() => { setAuthMode("forgot"); setAuthError(""); }}>¿Olvidaste tu contraseña?</button>
+                </>
+              )}
+              {authMode === "register" && (
+                <button type="button" onClick={() => setAuthMode("login")}>¿Ya tienes cuenta? Entra</button>
+              )}
+              {authMode === "forgot" && (
+                <button type="button" onClick={() => setAuthMode("login")}>Volver a iniciar sesión</button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -454,6 +463,25 @@ function App() {
         </main>
       )}
       <footer className="site-footer"><a className="footer-brand" href="#inicio" onClick={closeCourse}><span className="brand-mark"><img src="/favicon.svg" alt="" /></span><strong>VNE Educación</strong></a><p>{t.footer}</p><div><span>{t.public}</span><span>·</span><span>{t.noCert}</span></div><small>© {new Date().getFullYear()} Fundación Venezuela Nueva Esperanza</small></footer>
+      {showCookies && (
+        <div className="cookie-banner">
+          <p>Usamos cookies para mejorar tu experiencia y recordar tu progreso en este dispositivo.</p>
+          <div>
+            <button onClick={() => { localStorage.setItem("vne-cookies-accepted", "1"); setShowCookies(false); }}>Aceptar</button>
+            <button onClick={() => setShowCookies(false)}>Cerrar</button>
+          </div>
+        </div>
+      )}
+      {showProgressPrompt && !userEmail && (
+        <div className="progress-prompt" onClick={() => { setShowProgressPrompt(false); localStorage.setItem("vne-progress-prompt-dismissed", "1"); }}>
+          <div className="progress-prompt-box" onClick={e => e.stopPropagation()}>
+            <h3>Guarda tu progreso</h3>
+            <p>Crea una cuenta gratuita para sincronizar tus lecciones completadas en todos tus dispositivos.</p>
+            <button onClick={() => { setShowAuth(true); setAuthMode("register"); setShowProgressPrompt(false); }}>Crear cuenta</button>
+            <button onClick={() => { setShowProgressPrompt(false); localStorage.setItem("vne-progress-prompt-dismissed", "1"); }}>Ahora no</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
